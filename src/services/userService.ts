@@ -6,6 +6,7 @@ const getRoleIdByUserType = (userType: UserType): string => {
   const roles: Record<UserType, string> = {
     ADMIN: 'rol_admin',
     EMPLOYEE: 'rol_agent',
+    SEGURIDAD: 'rol_seguridad',
     OWNER: 'rol_owner',
     INTERESTED_CLIENT: 'rol_interested_client',
   };
