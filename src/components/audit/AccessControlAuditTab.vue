@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <!-- Filter Card -->
     <div class="app-card p-4">
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
         <!-- Role Code Filter -->
         <div class="flex flex-col">
           <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
@@ -38,6 +38,8 @@
             <option value="ROLE_UPDATE">ROLE_UPDATE (Actualización de Rol)</option>
             <option value="ROLE_DELETE">ROLE_DELETE (Eliminación de Rol)</option>
             <option value="ROLE_MATRIX_UPDATE">ROLE_MATRIX_UPDATE (Actualización de Matriz)</option>
+            <option value="ROLE_PERMISSION_ASSIGN">ROLE_PERMISSION_ASSIGN (Asignación de Permiso)</option>
+            <option value="ROLE_PERMISSION_REVOKE">ROLE_PERMISSION_REVOKE (Revocación de Permiso)</option>
           </select>
         </div>
 
@@ -53,6 +55,21 @@
             <option value="">Todos los Estados</option>
             <option value="SUCCESS">SUCCESS (Exitoso)</option>
             <option value="FAILURE">FAILURE (Fallido)</option>
+          </select>
+        </div>
+
+        <!-- Category Selector -->
+        <div class="flex flex-col">
+          <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+            Categoría
+          </label>
+          <select
+            v-model="filters.category"
+            class="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+          >
+            <option value="">Todas</option>
+            <option value="SECURITY">Seguridad</option>
+            <option value="APPLICATION">Aplicación</option>
           </select>
         </div>
 
@@ -540,6 +557,7 @@
     roleCode: '',
     action: '',
     status: '',
+    category: '',
     from: '',
     to: '',
   });
@@ -554,6 +572,10 @@
         return 'Eliminación de Rol';
       case 'ROLE_MATRIX_UPDATE':
         return 'Actualización de Matriz';
+      case 'ROLE_PERMISSION_ASSIGN':
+        return 'Asignación de Permiso';
+      case 'ROLE_PERMISSION_REVOKE':
+        return 'Revocación de Permiso';
       default:
         return action;
     }
@@ -588,6 +610,9 @@
     }
     if (filters.value.status) {
       queryFilters.status = filters.value.status;
+    }
+    if (filters.value.category) {
+      queryFilters.category = filters.value.category;
     }
     if (filters.value.from) {
       queryFilters.from = new Date(filters.value.from + 'T00:00:00Z').toISOString();
@@ -679,6 +704,7 @@
       roleCode: '',
       action: '',
       status: '',
+      category: '',
       from: '',
       to: '',
     };

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <div class="app-card p-4">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
         <SearchableSelect
           v-model="filters.userId"
           :items="userOptions"
@@ -48,6 +48,20 @@
             <option value="">Todos los Estados</option>
             <option value="SUCCESS">SUCCESS (Exitoso)</option>
             <option value="FAILURE">FAILURE (Fallido)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col">
+          <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+            Categoría
+          </label>
+          <select
+            v-model="filters.category"
+            class="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-primary text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+          >
+            <option value="">Todas</option>
+            <option value="SECURITY">Seguridad</option>
+            <option value="APPLICATION">Aplicación</option>
           </select>
         </div>
 
@@ -492,6 +506,7 @@
     userId: '',
     action: '',
     status: '',
+    category: '',
     from: '',
     to: '',
   });
@@ -562,6 +577,7 @@
     userId: filters.value.userId || undefined,
     action: filters.value.action || undefined,
     status: filters.value.status || undefined,
+    category: filters.value.category || undefined,
     from: filters.value.from ? new Date(filters.value.from + 'T00:00:00Z').toISOString() : undefined,
     to: filters.value.to ? new Date(filters.value.to + 'T23:59:59Z').toISOString() : undefined,
   });
@@ -640,7 +656,7 @@
   };
 
   const clearFilters = () => {
-    filters.value = { userId: '', action: '', status: '', from: '', to: '' };
+    filters.value = { userId: '', action: '', status: '', category: '', from: '', to: '' };
     resetAndLoad();
   };
 

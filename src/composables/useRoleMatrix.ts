@@ -12,6 +12,7 @@ import {
 
 export const defaultModules: ModuleInfo[] = [
   { code: 'users', name: 'Agentes y Usuarios', description: 'Gestión de usuarios, empleados, propietarios y clientes', category: 'Administración' },
+  { code: 'roles', name: 'Roles y Permisos', description: 'Administración de roles, permisos y matriz de acceso', category: 'Gobernanza' },
   { code: 'properties', name: 'Propiedades e Inventario', description: 'Catálogo, fichas técnicas y estados de inmuebles', category: 'Inmobiliaria' },
   { code: 'visits', name: 'Calendario y Visitas', description: 'Agendamiento, disponibilidad y confirmación de visitas', category: 'Operaciones' },
   { code: 'operations', name: 'Operaciones y Ventas', description: 'Transacciones comerciales, alquileres y compras', category: 'Operaciones' },

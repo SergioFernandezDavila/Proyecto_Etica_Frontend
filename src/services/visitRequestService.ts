@@ -92,7 +92,7 @@ export async function getPendingRequestsForAgent(
 
 export async function acceptVisitRequest(
   requestId: string,
-  agentId: string,
+  _agentId?: string,
   customTime?: {
     customStartTime?: string;
     customEndTime?: string;
@@ -101,20 +101,18 @@ export async function acceptVisitRequest(
 ): Promise<VisitRequestResponse> {
   const response = await api.patch(
     `/visit-requests/${requestId}/accept`,
-    customTime || {},
-    { headers: { 'X-Agent-Id': agentId } }
+    customTime || {}
   );
   return response.data.data;
 }
 
 export async function rejectVisitRequest(
   requestId: string,
-  agentId: string
+  _agentId?: string
 ): Promise<VisitRequestResponse> {
   const response = await api.patch(
     `/visit-requests/${requestId}/reject`,
-    {},
-    { headers: { 'X-Agent-Id': agentId } }
+    {}
   );
   return response.data.data;
 }

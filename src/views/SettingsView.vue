@@ -193,6 +193,129 @@
       </div>
     </div>
 
+    <!-- Section 3: Password Status -->
+    <div
+      v-if="passwordStatus"
+      class="app-card rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-gray-800 space-y-4"
+    >
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm"
+            :class="
+              passwordStatus.expired
+                ? 'bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400'
+                : passwordStatus.expiringSoon
+                  ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400'
+                  : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+            "
+          >
+            <IconLucideLock class="w-6 h-6" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white">
+                Estado de Contraseña (Vigencia 90 días)
+              </h3>
+              <span
+                class="px-2 py-0.5 rounded text-[11px] font-bold"
+                :class="
+                  passwordStatus.expired
+                    ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300'
+                    : passwordStatus.expiringSoon
+                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
+                      : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+                "
+              >
+                {{
+                  passwordStatus.expired
+                    ? 'VENCIDA'
+                    : passwordStatus.expiringSoon
+                      ? `VENCE EN ${passwordStatus.daysUntilExpiration} DÍAS`
+                      : `VIGENTE (${passwordStatus.daysUntilExpiration} DÍAS)`
+                }}
+              </span>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              Antigüedad actual: <strong>{{ passwordStatus.passwordAgeDays }}</strong> días. No puedes
+              reutilizar tus últimas 5 contraseñas ni datos personales.
+            </p>
+          </div>
+        </div>
+        <div class="flex-shrink-0">
+          <button
+            @click="openPasswordModal"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+          >
+            <IconLucideLock class="w-4 h-4" />
+            Cambiar Contraseña
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Change Password -->
+    <fwb-modal v-if="showPasswordModal" @close="closePasswordModal">
+      <template #header>
+        <div class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <IconLucideLock class="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          Cambiar Contraseña
+        </div>
+      </template>
+      <template #body>
+        <div class="space-y-4">
+          <p class="text-xs text-gray-500 dark:text-gray-400">
+            Mínimo 12 caracteres con mayúscula, minúscula, número y símbolo especial. Al cambiarla se
+            cerrarán todas tus sesiones activas.
+          </p>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Contraseña actual
+            </label>
+            <input
+              v-model="pwForm.currentPassword"
+              type="password"
+              class="app-input w-full"
+              autocomplete="current-password"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Nueva contraseña
+            </label>
+            <input
+              v-model="pwForm.newPassword"
+              type="password"
+              class="app-input w-full"
+              autocomplete="new-password"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Confirmar nueva contraseña
+            </label>
+            <input
+              v-model="pwForm.confirmPassword"
+              type="password"
+              class="app-input w-full"
+              autocomplete="new-password"
+            />
+          </div>
+          <p v-if="pwError" class="text-xs text-red-600 dark:text-red-400 font-medium">
+            {{ pwError }}
+          </p>
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <fwb-button @click="closePasswordModal" color="alternative">Cancelar</fwb-button>
+          <fwb-button @click="handleChangePassword" :disabled="actionLoading" gradient="blue">
+            {{ actionLoading ? 'Guardando...' : 'Actualizar Contraseña' }}
+          </fwb-button>
+        </div>
+      </template>
+    </fwb-modal>
+
     <!-- Modal 1: Setup 2FA (QR Code & Confirm) -->
     <fwb-modal v-if="showSetupModal" @close="closeSetupModal">
       <template #header>
@@ -349,8 +472,10 @@
 
 <script setup lang="ts">
   import { ref, onMounted } from 'vue';
+  import { useRouter } from 'vue-router';
   import { useAuthStore } from '@/modules/auth';
-  import { authService } from '@/modules/auth/services';
+  import { authService, type PasswordStatusResponse } from '@/modules/auth/services';
+  import { changePasswordSchema } from '@/modules/auth/schemas/authSchema';
   import { userService } from '@/services/userService';
   import type { User } from '@/types/user';
   import { FwbModal, FwbButton } from 'flowbite-vue';
@@ -368,12 +493,19 @@
   import IconLucideAlertTriangle from '~icons/lucide/alert-triangle';
   import IconLucideX from '~icons/lucide/x';
 
+  const router = useRouter();
   const authStore = useAuthStore();
   const userProfile = ref<User | null>(null);
   const twoFactorEnabled = ref(false);
+  const passwordStatus = ref<PasswordStatusResponse | null>(null);
   const loading = ref(false);
   const actionLoading = ref(false);
   const statusMessage = ref<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Change Password Modal State
+  const showPasswordModal = ref(false);
+  const pwError = ref('');
+  const pwForm = ref({ currentPassword: '', newPassword: '', confirmPassword: '' });
 
   // Setup Modal State
   const showSetupModal = ref(false);
@@ -397,10 +529,16 @@
 
     try {
       loading.value = true;
-      const res = await userService.getUserById(currentUserId);
+      const [res, pwRes] = await Promise.all([
+        userService.getUserById(currentUserId),
+        authService.getPasswordStatus().catch(() => null),
+      ]);
       if (res?.data) {
         userProfile.value = res.data;
         twoFactorEnabled.value = Boolean(res.data.twoFactorEnabled);
+      }
+      if (pwRes) {
+        passwordStatus.value = pwRes;
       }
     } catch (err) {
       console.warn('Could not load detailed user profile', err);
@@ -503,6 +641,49 @@
       const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
       disableError.value =
         errorObj.response?.data?.message || 'Código inválido. No se pudo desactivar el 2FA.';
+    } finally {
+      actionLoading.value = false;
+    }
+  };
+
+  const openPasswordModal = () => {
+    pwError.value = '';
+    pwForm.value = { currentPassword: '', newPassword: '', confirmPassword: '' };
+    showPasswordModal.value = true;
+  };
+
+  const closePasswordModal = () => {
+    showPasswordModal.value = false;
+    pwError.value = '';
+  };
+
+  const handleChangePassword = async () => {
+    const parsed = changePasswordSchema.safeParse(pwForm.value);
+    if (!parsed.success) {
+      pwError.value = parsed.error.issues[0]?.message || 'Contraseña inválida';
+      return;
+    }
+
+    const email = (authStore.user?.email || userProfile.value?.email) as string;
+    if (!email) {
+      pwError.value = 'No se pudo determinar el correo del usuario.';
+      return;
+    }
+
+    pwError.value = '';
+    try {
+      actionLoading.value = true;
+      await authService.changePassword({
+        email,
+        currentPassword: pwForm.value.currentPassword,
+        newPassword: pwForm.value.newPassword,
+      });
+      closePasswordModal();
+      await authStore.logout();
+      router.push('/login');
+    } catch (err: unknown) {
+      const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
+      pwError.value = errorObj.response?.data?.message || 'Error al actualizar la contraseña.';
     } finally {
       actionLoading.value = false;
     }

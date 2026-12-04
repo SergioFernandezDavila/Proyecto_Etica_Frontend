@@ -9,17 +9,11 @@ export const contractVersionService = {
   async createContractVersion(
     operationId: string,
     data: CreateContractVersionRequest,
-    userId: string,
-    userRole: string,
-    userName: string
+    _userId?: string,
+    _userRole?: string,
+    _userName?: string
   ): Promise<ContractVersionResponse> {
-    const res = await api.post(`/contracts/${operationId}/versions`, data, {
-      headers: {
-        'X-User-Id': userId,
-        'X-User-Role': userRole,
-        'X-User-Name': userName,
-      },
-    });
+    const res = await api.post(`/contracts/${operationId}/versions`, data);
     return res.data;
   },
 

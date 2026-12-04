@@ -43,12 +43,14 @@
           <!-- Admin Links -->
           <template v-if="isAdmin">
             <NavLink
+              v-if="authStore.can('users', 'read')"
               to="/dashboard/admin/users"
               :label="t('nav.users')"
               :icon="IconLucideUsers"
               exact
             />
             <NavLink
+              v-if="authStore.can('roles', 'read')"
               to="/dashboard/admin/matrix"
               :label="t('nav.matrix', 'Matriz de Permisos')"
               :icon="IconLucideKey"
@@ -91,8 +93,31 @@
             />
           </template>
 
+          <!-- OSI (Oficial de Seguridad) Links -->
+          <template v-if="isOsi && !isAdmin">
+            <NavLink
+              v-if="authStore.can('users', 'read')"
+              to="/dashboard/admin/users"
+              :label="t('nav.users')"
+              :icon="IconLucideUsers"
+              exact
+            />
+            <NavLink
+              v-if="authStore.can('roles', 'read')"
+              to="/dashboard/admin/matrix"
+              :label="t('nav.matrix', 'Matriz de Permisos')"
+              :icon="IconLucideKey"
+            />
+            <NavLink
+              v-if="authStore.can('audit', 'read')"
+              to="/dashboard/admin/audit"
+              :label="t('nav.audit')"
+              :icon="IconLucideShieldCheck"
+            />
+          </template>
+
           <!-- Security Officer Links -->
-          <template v-if="isSecurity && !isAdmin">
+          <template v-if="isSecurity && !isAdmin && !isOsi">
             <NavLink
               to="/dashboard/admin/audit"
               :label="t('nav.audit')"
@@ -342,6 +367,10 @@ const getUserDisplayName = () => {
 };
 const getUserInitial = () => getUserDisplayName().charAt(0).toUpperCase();
 const getUserTypeLabel = () => {
+  const roles = (user.value?.roles || []) as string[];
+  if (roles.includes('OSI')) {
+    return t('roleTypes.osi', 'Oficial de Seguridad (OSI)');
+  }
   const userType = user.value?.userType;
   switch (userType) {
     case 'ADMIN':
@@ -358,9 +387,13 @@ const getUserTypeLabel = () => {
       return userType || t('roleTypes.user');
   }
 };
+const isOsi = computed(() => {
+  const roles = (user.value?.roles || []) as string[];
+  return roles.includes('OSI');
+});
 const isAdmin = computed(() => {
   const roles = (user.value?.roles || []) as string[];
-  return roles.includes('ADMIN') || user.value?.userType === 'ADMIN';
+  return roles.includes('ADMIN') || (user.value?.userType === 'ADMIN' && !roles.includes('OSI'));
 });
 const isSecurity = computed(() => {
   const roles = (user.value?.roles || []) as string[];

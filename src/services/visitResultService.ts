@@ -9,10 +9,8 @@ export interface RegisterResultadoPayload {
 export async function registerVisitResult(
   visitId: string,
   payload: RegisterResultadoPayload,
-  agentId: string
+  _agentId?: string
 ) {
-  const response = await api.patch(`/visits/${visitId}/resultado`, payload, {
-    headers: { 'X-Agent-Id': agentId },
-  });
+  const response = await api.patch(`/visits/${visitId}/resultado`, payload);
   return response.data.data; // Devuelve la visita actualizada
 }

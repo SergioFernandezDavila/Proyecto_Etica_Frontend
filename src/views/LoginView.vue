@@ -141,6 +141,7 @@
   const twoFactorCode = ref('');
   const twoFactorLoading = ref(false);
   const pendingPassword = ref('');
+  const pendingEmail = ref('');
 
   onMounted(() => {
     if (route.query.error === 'connection') {
@@ -183,6 +184,7 @@
     const values: LoginFormValues = parsed.data;
 
     try {
+      pendingEmail.value = values.email;
       const res = await login({
         email: values.email,
         password: values.password,
@@ -196,7 +198,7 @@
         return;
       }
 
-      if (localStorage.getItem('must_change_password') === 'true') {
+      if (res?.mustChangePassword || localStorage.getItem('must_change_password') === 'true') {
         showChangePassword.value = true;
         setChangePasswordValues({
           currentPassword: values.password,
@@ -204,6 +206,12 @@
           confirmPassword: '',
         });
       } else {
+        if (res?.passwordExpiringSoon) {
+          errorMessage.value = '';
+          alert(
+            `Aviso: Tu contraseña vencerá en ${res.daysUntilPasswordExpiration ?? 0} días. Te recomendamos cambiarla en Configuración.`
+          );
+        }
         const redirectPath = (route.query.redirect as string) || '/dashboard';
         if (redirectPath.startsWith('/')) {
           router.push(redirectPath);
@@ -269,15 +277,13 @@
   const onPasswordSubmit = onChangePasswordSubmit(async (values) => {
     try {
       const u = authStore.user as UserClaims | null;
-      const emailVal = u?.email;
+      const emailVal = u?.email || pendingEmail.value;
 
       if (!emailVal) {
-        console.error('No email found in token');
+        console.error('No email found for password change');
         alert(t('auth.emailError'));
         return;
       }
-
-      console.log('Changing password for email:', emailVal);
 
       await authService.changePassword({
         email: emailVal,
@@ -286,25 +292,15 @@
       });
 
       localStorage.removeItem('must_change_password');
-
-      const refreshToken = localStorage.getItem('refresh_token');
-      if (refreshToken) {
-        const response = await authService.refreshToken(refreshToken);
-        localStorage.setItem('access_token', response.accessToken);
-        localStorage.setItem('refresh_token', response.refreshToken);
-      }
+      await authStore.logout();
 
       showChangePassword.value = false;
-      const redirectPath = (route.query.redirect as string) || '/dashboard';
-      if (redirectPath.startsWith('/')) {
-        router.push(redirectPath);
-      } else {
-        router.push('/dashboard');
-      }
+      pendingPassword.value = '';
+      alert('Contraseña actualizada exitosamente. Inicia sesión con tu nueva contraseña.');
     } catch (error: unknown) {
       console.error('Password change error:', error);
-      const err = error as { response?: { data?: { detail?: string } } };
-      alert(err.response?.data?.detail || t('auth.changePasswordError'));
+      const err = error as { response?: { data?: { message?: string; detail?: string } } };
+      alert(err.response?.data?.message || err.response?.data?.detail || t('auth.changePasswordError'));
     }
   });
 

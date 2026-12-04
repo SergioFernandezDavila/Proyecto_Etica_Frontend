@@ -1,6 +1,16 @@
 import { apiClient as api } from '@/api';
 import type { LoginPayload } from '@/types/user';
 
+export interface PasswordStatusResponse {
+  mustChangePassword: boolean;
+  passwordChangedAt: string | null;
+  passwordExpiresAt: string | null;
+  passwordAgeDays: number;
+  daysUntilExpiration: number;
+  expiringSoon: boolean;
+  expired: boolean;
+}
+
 export const authService = {
   async login(payload: LoginPayload) {
     const response = await api.post('/auth/login', payload);
@@ -57,6 +67,11 @@ export const authService = {
 
   async disableTwoFactor(code: string) {
     const response = await api.post('/auth/2fa/disable', { code });
+    return response.data.data;
+  },
+
+  async getPasswordStatus(): Promise<PasswordStatusResponse> {
+    const response = await api.get('/auth/password-status');
     return response.data.data;
   },
 };

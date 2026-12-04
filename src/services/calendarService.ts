@@ -23,7 +23,7 @@ import type {
 export async function getCalendar(
   from: string,
   to: string,
-  myAgentId?: string,
+  _myAgentId?: string,
   agentId?: string,
   propertyId?: string
 ): Promise<CalendarResponse> {
@@ -31,9 +31,7 @@ export async function getCalendar(
   if (agentId) params.append('agentId', agentId);
   if (propertyId) params.append('propertyId', propertyId);
 
-  const response = await api.get(`/calendar?${params}`, {
-    headers: myAgentId ? { 'X-Agent-Id': myAgentId } : {},
-  });
+  const response = await api.get(`/calendar?${params}`);
   return response.data.data;
 }
 
@@ -51,11 +49,9 @@ export async function checkConflict(
 
 export async function createVisit(
   data: CreateVisitRequest,
-  agentId: string
+  _agentId?: string
 ): Promise<CalendarEventResponse> {
-  const response = await api.post('/visits', data, {
-    headers: { 'X-Agent-Id': agentId },
-  });
+  const response = await api.post('/visits', data);
   return response.data.data;
 }
 
@@ -83,23 +79,15 @@ export async function getDayAgenda(
   day: string
 ): Promise<CalendarEventResponse[]> {
   const params = new URLSearchParams({ agentId, day });
-  const response = await api.get(`/visits/agenda?${params}`, {
-    headers: { 'X-Agent-Id': agentId },
-  });
+  const response = await api.get(`/visits/agenda?${params}`);
   return response.data.data;
 }
 
 export async function cancelVisit(
   visitId: string,
-  agentId: string
+  _agentId?: string
 ): Promise<Visit> {
-  const response = await api.patch(
-    `/visits/${visitId}/cancel`,
-    {},
-    {
-      headers: { 'X-Agent-Id': agentId },
-    }
-  );
+  const response = await api.patch(`/visits/${visitId}/cancel`, {});
   return response.data.data;
 }
 

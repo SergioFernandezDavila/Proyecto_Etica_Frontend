@@ -22,6 +22,29 @@ export interface Role {
   [key: string]: unknown;
 }
 
+export interface UserSession {
+  id: string;
+  userId: string;
+  userEmail: string;
+  ipAddress: string;
+  userAgent: string;
+  createdAt: string;
+  expiresAt: string;
+  revoked: boolean;
+  revokedAt?: string;
+  revokedBy?: string;
+}
+
+export interface SecurityDashboardData {
+  totalUsers: number;
+  activeUsers: number;
+  inactiveUsers: number;
+  lockedAccounts: number;
+  expiredPasswords: number;
+  mfaEnabledUsers: number;
+  activeSessions: number;
+}
+
 export const userService = {
   async createUser(payload: Record<string, unknown>): Promise<User> {
     const apiPayload: Record<string, unknown> = {
@@ -131,7 +154,36 @@ export const userService = {
   },
 
   async deleteUser(id: string): Promise<void> {
-    await api.delete(`/users/${id}`);
+    await api.delete(`/users/${id}`, {
+      headers: { 'X-Confirm-Sensitive-Action': 'CONFIRMED' },
+    });
+  },
+
+  async getSecurityDashboard(): Promise<SecurityDashboardData> {
+    const res = await api.get<ApiResponse<SecurityDashboardData>>(
+      '/users/security/dashboard'
+    );
+    return res.data.data;
+  },
+
+  async getActiveSessions(userId?: string): Promise<UserSession[]> {
+    const res = await api.get<ApiResponse<UserSession[]>>(
+      '/users/security/sessions',
+      { params: userId ? { userId } : {} }
+    );
+    return res.data.data;
+  },
+
+  async revokeSession(sessionId: string): Promise<void> {
+    await api.delete<ApiResponse<void>>(
+      `/users/security/sessions/${sessionId}`
+    );
+  },
+
+  async revokeUserSessions(userId: string): Promise<void> {
+    await api.delete<ApiResponse<void>>(
+      `/users/security/users/${userId}/sessions`
+    );
   },
 
   async darDeBaja(id: string, motivo: string): Promise<unknown> {

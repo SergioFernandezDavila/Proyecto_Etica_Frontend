@@ -9,8 +9,8 @@
           {{ t('audit.subtitle') }}
         </p>
       </div>
-      <fwb-badge :type="isSecurityOnly ? 'purple' : 'indigo'">
-        {{ isSecurityOnly ? 'Modo Seguridad' : t('common.adminMode') }}
+      <fwb-badge :type="isOsi ? 'purple' : isSecurityOnly ? 'purple' : 'indigo'">
+        {{ isOsi ? 'Modo OSI' : isSecurityOnly ? 'Modo Seguridad' : t('common.adminMode') }}
       </fwb-badge>
     </div>
 
@@ -28,6 +28,9 @@
         <fwb-tab name="access_control" :title="t('audit.tabs.accessControl')">
           <AccessControlAuditTab />
         </fwb-tab>
+        <fwb-tab v-if="canViewSecurityDashboard" name="security_dashboard" title="Seguridad y Sesiones">
+          <SecurityDashboardTab />
+        </fwb-tab>
       </fwb-tabs>
     </div>
   </div>
@@ -43,17 +46,29 @@ import IdentityAuditTab from '@/components/audit/IdentityAuditTab.vue';
 import PropertyAuditTab from '@/components/audit/PropertyAuditTab.vue';
 import ProfileAuditTab from '@/components/audit/ProfileAuditTab.vue';
 import AccessControlAuditTab from '@/components/audit/AccessControlAuditTab.vue';
+import SecurityDashboardTab from '@/components/audit/SecurityDashboardTab.vue';
 
 const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 const activeTab = ref('identity');
 
+const isOsi = computed(() => {
+  const roles = (authStore.user?.roles || []) as string[];
+  return roles.includes('OSI');
+});
+
+const canViewSecurityDashboard = computed(() => {
+  const roles = (authStore.user?.roles || []) as string[];
+  return roles.includes('ADMIN') || roles.includes('OSI');
+});
+
 const isSecurityOnly = computed(() => {
   const roles = (authStore.user?.roles || []) as string[];
-  const isAdmin = roles.includes('ADMIN') || authStore.user?.userType === 'ADMIN';
+  const isAdmin =
+    roles.includes('ADMIN') || (authStore.user?.userType === 'ADMIN' && !roles.includes('OSI'));
   const isSecurity = roles.includes('SEGURIDAD') || authStore.user?.userType === 'SEGURIDAD';
-  return isSecurity && !isAdmin;
+  return (isSecurity || roles.includes('OSI')) && !isAdmin;
 });
 
 onMounted(() => {

@@ -23,6 +23,7 @@ export interface IdentityAuditLog extends BaseAuditLog {
   performedByName?: string;
   ipAddress?: string;
   status?: string; // "SUCCESS" | "FAILURE"
+  category?: string;
   sequenceNumber?: number;
   previousHash?: string;
   hash?: string;
@@ -88,6 +89,7 @@ export const auditService = {
     userId?: string;
     action?: string;
     status?: string;
+    category?: string;
     from?: string;
     to?: string;
     page?: number;
@@ -108,6 +110,7 @@ export const auditService = {
     userId?: string;
     action?: string;
     status?: string;
+    category?: string;
     from?: string;
     to?: string;
   }): Promise<Blob> {
@@ -171,6 +174,7 @@ export const auditService = {
     roleId?: string;
     roleCode?: string;
     action?: string;
+    category?: string;
     from?: string;
     to?: string;
     page?: number;

@@ -57,7 +57,7 @@
         </button>
 
         <button
-          @click="saveMatrix"
+          @click="confirmSaveMatrix"
           :disabled="saving"
           class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-all focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 disabled:opacity-60 cursor-pointer"
         >
@@ -354,12 +354,29 @@
     await loadMatrix();
   };
 
+  const confirmSaveMatrix = async () => {
+    const result = await Swal.fire({
+      title: '¿Confirmar cambios en Matriz de Permisos?',
+      text: 'Esta acción modificará los permisos de acceso efectivos de los roles en todo el sistema.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#2563eb',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Sí, guardar cambios',
+      cancelButtonText: 'Cancelar',
+      focusCancel: true,
+    });
+    if (result.isConfirmed) {
+      await saveMatrix();
+    }
+  };
+
   const confirmDeleteRole = async (role: RoleMatrixRow) => {
     if (role.roleType === 'SYSTEM') {
       Swal.fire({
         icon: 'error',
         title: 'Acción No Permitida',
-        text: 'Los roles reservados del sistema (ADMIN, SEGURIDAD, AGENT, OWNER, INTERESTED_CLIENT) están protegidos y no pueden eliminarse.',
+        text: 'Los roles reservados del sistema (ADMIN, OSI, SEGURIDAD, AGENT, OWNER, INTERESTED_CLIENT) están protegidos y no pueden eliminarse.',
         confirmButtonColor: '#2563eb',
       });
       return;

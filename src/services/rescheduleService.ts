@@ -19,14 +19,11 @@ const rescheduleService = {
   async reschedule(
     visitId: string,
     payload: RescheduleRequest,
-    agentId: string
+    _agentId?: string
   ): Promise<RescheduleResponse> {
     const response = await api.post<{ data: RescheduleResponse }>(
       `/visits/${visitId}/reschedule`,
-      payload,
-      {
-        headers: { 'X-Agent-Id': agentId },
-      }
+      payload
     );
     return response.data.data;
   },
@@ -46,10 +43,8 @@ const rescheduleService = {
    * Fetches a single visit by ID.
    * Used to navigate to the newly created rescheduled visit.
    */
-  async getVisitById(visitId: string, agentId: string): Promise<Visit> {
-    const { data } = await api.get<Visit>(`/visits/${visitId}`, {
-      headers: { 'X-Agent-Id': agentId },
-    });
+  async getVisitById(visitId: string, _agentId?: string): Promise<Visit> {
+    const { data } = await api.get<Visit>(`/visits/${visitId}`);
     return data;
   },
 };

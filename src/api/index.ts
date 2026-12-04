@@ -42,10 +42,6 @@ function configureClient(instance: AxiosInstance): AxiosInstance {
     const token = localStorage.getItem('access_token');
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
-      const decoded = parseJwt(token);
-      if (decoded?.sub || decoded?.userId) {
-        config.headers['X-Auth-User-Id'] = decoded.sub || decoded.userId;
-      }
     }
     return config;
   });

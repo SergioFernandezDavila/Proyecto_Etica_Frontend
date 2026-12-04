@@ -70,7 +70,6 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function can(resource: string, action: string): boolean {
-    if (user.value?.roles?.includes('ADMIN') || user.value?.userType === 'ADMIN') return true;
     if (!permissionsLoaded.value) return false;
     return permissions.value.some((p) => p.resource === resource && p.action === action);
   }
@@ -80,6 +79,16 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const res = await authService.login(payload);
       if (res.requiresTwoFactor) {
+        return res;
+      }
+      if (res.mustChangePassword && !res.accessToken) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        token.value = null;
+        user.value = null;
+        permissions.value = [];
+        permissionsLoaded.value = false;
+        localStorage.setItem('must_change_password', 'true');
         return res;
       }
       localStorage.setItem('access_token', res.accessToken);
@@ -111,6 +120,16 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = '';
     try {
       const res = await authService.verifyTwoFactorLogin(payload);
+      if (res.mustChangePassword && !res.accessToken) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        token.value = null;
+        user.value = null;
+        permissions.value = [];
+        permissionsLoaded.value = false;
+        localStorage.setItem('must_change_password', 'true');
+        return res;
+      }
       localStorage.setItem('access_token', res.accessToken);
       localStorage.setItem('refresh_token', res.refreshToken);
       token.value = res.accessToken;

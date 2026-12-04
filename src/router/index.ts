@@ -46,13 +46,13 @@ const routes = [
         path: 'admin/users',
         name: 'Users',
         component: UsersView,
-        meta: { role: 'ADMIN' },
+        meta: { roles: ['ADMIN', 'OSI'], permission: { resource: 'users', action: 'read' } },
       },
       {
         path: 'admin/matrix',
         name: 'RolePermissionsMatrix',
         component: () => import('@/views/RolePermissionsMatrixView.vue'),
-        meta: { role: 'ADMIN' },
+        meta: { permission: { resource: 'roles', action: 'read' } },
       },
       {
         path: 'admin/availability',
@@ -156,7 +156,7 @@ const routes = [
         component: () => import('@/views/AuditView.vue'),
         meta: {
           requiresAuth: true,
-          roles: ['ADMIN', 'SEGURIDAD'],
+          roles: ['ADMIN', 'OSI', 'SEGURIDAD'],
           permission: { resource: 'audit', action: 'read' },
         },
       },
@@ -245,10 +245,11 @@ router.beforeEach(async (to, _from, next) => {
     const userType = authStore.user?.userType;
 
     // Helper to check if user has a specific logical role
+    const isOsiUser = roles.includes('OSI');
     const hasRequiredRole = (targetRole: string) => {
       return (
         roles.includes(targetRole) ||
-        userType === 'ADMIN' ||
+        (targetRole === 'ADMIN' && userType === 'ADMIN' && !isOsiUser) ||
         (targetRole === 'SEGURIDAD' && userType === 'SEGURIDAD') ||
         (targetRole === 'AGENT' && userType === 'EMPLOYEE') ||
         (targetRole === 'CLIENT' && userType === 'INTERESTED_CLIENT') ||

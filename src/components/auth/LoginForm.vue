@@ -171,10 +171,6 @@
   const quickLogin = (userEmail: string) => {
     email.value = userEmail;
     password.value = 'password';
-    // If user already solved the captcha, preserve that token; otherwise use dev-bypass
-    if (!recaptchaToken.value) {
-      recaptchaToken.value = 'dev-bypass';
-    }
     submit();
   };
 

@@ -102,6 +102,7 @@ export interface AccessControlAuditLog {
   details?: string;
   ipAddress?: string;
   status?: string;
+  category?: string;
   sequenceNumber?: number;
   previousHash?: string;
   hash?: string;
@@ -112,6 +113,7 @@ export interface AccessControlAuditFilters {
   roleCode?: string;
   action?: string;
   status?: string;
+  category?: string;
   from?: string;
   to?: string;
   page?: number;
@@ -159,7 +161,9 @@ export const accessControlService = {
    * Guarda de forma atómica la matriz de roles y permisos con sus tipos de acceso
    */
   async updateMatrix(payload: RoleMatrixBatchUpdatePayload): Promise<RoleMatrixData> {
-    const response = await api.put<ApiResponse<RoleMatrixData>>('/roles/matrix', payload);
+    const response = await api.put<ApiResponse<RoleMatrixData>>('/roles/matrix', payload, {
+      headers: { 'X-Confirm-Sensitive-Action': 'CONFIRMED' },
+    });
     return response.data.data;
   },
 
@@ -198,10 +202,33 @@ export const accessControlService = {
   },
 
   /**
+   * Asigna un permiso individual a un rol
+   */
+  async assignPermission(roleId: string, permission: PermissionEntry): Promise<RoleItem> {
+    const response = await api.post<ApiResponse<RoleItem>>(
+      `/roles/${roleId}/permissions`,
+      permission
+    );
+    return response.data.data;
+  },
+
+  /**
+   * Revoca un permiso individual de un rol
+   */
+  async revokePermission(roleId: string, permission: PermissionEntry): Promise<RoleItem> {
+    const response = await api.delete<ApiResponse<RoleItem>>(`/roles/${roleId}/permissions`, {
+      data: permission,
+    });
+    return response.data.data;
+  },
+
+  /**
    * Elimina un rol personalizado del sistema
    */
   async deleteRole(id: string): Promise<void> {
-    await api.delete<ApiResponse<void>>(`/roles/${id}`);
+    await api.delete<ApiResponse<void>>(`/roles/${id}`, {
+      headers: { 'X-Confirm-Sensitive-Action': 'CONFIRMED' },
+    });
   },
 
   /**
