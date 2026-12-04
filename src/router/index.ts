@@ -58,37 +58,37 @@ const routes = [
         path: 'admin/availability',
         name: 'AgentAvailability',
         component: () => import('@/views/AgentAvailabilityView.vue'),
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'visits', action: 'read' } },
       },
       {
         path: 'admin/properties',
         name: 'AdminProperties',
         component: AdminProperties,
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'properties', action: 'read' } },
       },
       {
         path: 'admin/inventory-report',
         name: 'InventoryReport',
         component: InventoryReportView,
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: 'admin/vehicles',
         name: 'AdminVehicles',
         component: AdminVehiclesView,
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'vehicles', action: 'read' } },
       },
       {
         path: 'admin/vehicles/usage-report',
         name: 'VehicleUsageReport',
         component: () => import('@/views/VehicleUsageReportView.vue'),
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: 'admin/alert-settings',
         name: 'AlertSettings',
         component: () => import('@/views/AlertSettingsView.vue'),
-        meta: { role: 'ADMIN' }
+        meta: { role: 'ADMIN', permission: { resource: 'notifications', action: 'read' } },
       },
       {
         path: 'agent',
@@ -154,7 +154,11 @@ const routes = [
         path: 'admin/audit',
         name: 'Audit',
         component: () => import('@/views/AuditView.vue'),
-        meta: { requiresAuth: true, role: 'ADMIN' },
+        meta: {
+          requiresAuth: true,
+          role: 'ADMIN',
+          permission: { resource: 'audit', action: 'read' },
+        },
       },
       {
         path: 'operations',
@@ -172,13 +176,13 @@ const routes = [
         path: 'reports/agent-ranking',
         name: 'AgentRanking',
         component: () => import('@/views/AgentRankingView.vue'),
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: 'reports/property-visits',
         name: 'PropertyVisitReport',
         component: () => import('@/views/PropertyVisitReportView.vue'),
-        meta: { role: 'ADMIN' },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: '/reassignments/sent',
@@ -219,13 +223,24 @@ export const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore();
   if (!authStore.isAuthenticated && to.name !== 'Login') {
     next({ name: 'Login', query: { redirect: to.fullPath } });
-  } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
+    return;
+  }
+
+  if (to.meta.requiresGuest && authStore.isAuthenticated) {
     next({ name: 'Dashboard' });
-  } else if (to.meta.role || to.meta.roles) {
+    return;
+  }
+
+  // Esperar a que se carguen los permisos si el usuario está autenticado
+  if (authStore.isAuthenticated && !authStore.permissionsLoaded) {
+    await authStore.loadPermissions();
+  }
+
+  if (to.meta.permission || to.meta.role || to.meta.roles) {
     const roles = (authStore.user?.roles as string[]) || [];
     const userType = authStore.user?.userType;
 
@@ -241,12 +256,20 @@ router.beforeEach((to, _from, next) => {
     };
 
     let authorized = false;
+
+    // 1. Tiene el rol lógico requerido (meta.role o meta.roles)
     if (to.meta.roles && Array.isArray(to.meta.roles)) {
       authorized = to.meta.roles.some((r: string) => hasRequiredRole(r));
     } else if (to.meta.role) {
       authorized = hasRequiredRole(to.meta.role as string);
-    } else {
-      authorized = true;
+    }
+
+    // 2. O to.meta.permission está definido y authStore.can(perm.resource, perm.action) retorna true
+    if (!authorized && to.meta.permission) {
+      const perm = to.meta.permission as { resource: string; action: string };
+      if (authStore.can(perm.resource, perm.action)) {
+        authorized = true;
+      }
     }
 
     authorized ? next() : next({ name: 'Dashboard' });

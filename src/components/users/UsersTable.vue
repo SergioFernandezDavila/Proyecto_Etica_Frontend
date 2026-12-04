@@ -45,11 +45,28 @@
             {{ u.email }}
           </fwb-table-cell>
           <fwb-table-cell :class="{ 'opacity-60': u.status === 'INACTIVE' }">
-            <span
-              class="px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-            >
-              {{ resolveRoleName(u.primaryRoleIds) }}
-            </span>
+            <div class="flex flex-wrap gap-1.5 items-center">
+              <span
+                v-for="r in resolveUserRoles(u.primaryRoleIds)"
+                :key="r.id"
+                class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full transition-colors"
+                :class="[
+                  !r.active
+                    ? 'bg-gray-200 text-gray-500 line-through dark:bg-gray-700 dark:text-gray-400'
+                    : r.isCustom
+                      ? 'bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-700'
+                      : 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
+                ]"
+                :title="!r.active ? 'Rol Inactivo en el sistema' : r.isCustom ? 'Rol Personalizado (CUSTOM)' : 'Rol Base del Sistema (SYSTEM)'"
+              >
+                <span
+                  v-if="r.isCustom && r.active"
+                  class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1 shrink-0"
+                ></span>
+                {{ r.name }}
+                <span v-if="!r.active" class="ml-1 text-[10px] font-normal opacity-75">(inactivo)</span>
+              </span>
+            </div>
           </fwb-table-cell>
           <fwb-table-cell :class="{ 'opacity-60': u.status === 'INACTIVE' }">
             <span
@@ -73,7 +90,7 @@
             <div class="flex justify-end space-x-1">
               <button
                 @click="$emit('viewDetails', u)"
-                class="p-2 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.viewDetails')"
               >
                 <IconLucideEye class="w-5 h-5" />
@@ -81,8 +98,27 @@
 
               <button
                 v-if="u.status !== 'DELETED'"
+                :disabled="u.id === currentAuthUserId"
+                @click="$emit('assignRoles', u)"
+                class="p-2 transition-colors"
+                :class="
+                  u.id === currentAuthUserId
+                    ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
+                    : 'text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer'
+                "
+                :title="
+                  u.id === currentAuthUserId
+                    ? 'No puedes auto-modificar tus propios roles'
+                    : 'Gestionar Roles de Usuario'
+                "
+              >
+                <IconLucideShield class="w-5 h-5" />
+              </button>
+
+              <button
+                v-if="u.status !== 'DELETED'"
                 @click="$emit('adminResetPassword', u)"
-                class="p-2 text-gray-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer"
                 title="Restablecer Contraseña Administrativamente"
               >
                 <IconLucideKey class="w-5 h-5" />
@@ -91,7 +127,7 @@
               <button
                 v-if="u.status !== 'DELETED'"
                 @click="$emit('resend', u)"
-                class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.resendPassword')"
               >
                 <IconLucideMail class="w-5 h-5" />
@@ -100,7 +136,7 @@
               <button
                 v-if="u.status !== 'INACTIVE' && u.status !== 'DELETED'"
                 @click="$emit('edit', u)"
-                class="p-2 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.editUser')"
               >
                 <IconLucidePencil class="w-5 h-5" />
@@ -109,7 +145,7 @@
               <button
                 v-if="u.status === 'LOCKED'"
                 @click="$emit('unblock', u)"
-                class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors cursor-pointer"
                 title="Desbloquear Usuario"
               >
                 <IconLucideUnlock class="w-5 h-5" />
@@ -118,7 +154,7 @@
               <button
                 v-if="u.status === 'ACTIVE'"
                 @click="$emit('block', u)"
-                class="p-2 text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 title="Bloquear Usuario"
               >
                 <IconLucideLock class="w-5 h-5" />
@@ -127,7 +163,7 @@
               <button
                 v-if="u.status === 'INACTIVE'"
                 @click="$emit('reactivate', u)"
-                class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.reactivateUser')"
               >
                 <IconLucideRefreshCw class="w-5 h-5" />
@@ -136,7 +172,7 @@
               <button
                 v-if="u.status !== 'INACTIVE' && u.status !== 'DELETED'"
                 @click="$emit('delete', u)"
-                class="p-2 text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                class="p-2 text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.deactivateUser')"
               >
                 <IconLucideBan class="w-5 h-5" />
@@ -150,6 +186,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import {
   FwbButton,
   FwbTable,
@@ -160,6 +197,7 @@ import {
   FwbTableCell,
 } from 'flowbite-vue';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/modules/auth';
 
 import IconLucidePlus from '~icons/lucide/plus';
 import IconLucideEye from '~icons/lucide/eye';
@@ -170,8 +208,13 @@ import IconLucideBan from '~icons/lucide/ban';
 import IconLucideKey from '~icons/lucide/key';
 import IconLucideLock from '~icons/lucide/lock';
 import IconLucideUnlock from '~icons/lucide/unlock';
+import IconLucideShield from '~icons/lucide/shield';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const currentAuthUserId = computed(
+  () => authStore.user?.sub || authStore.user?.userId || authStore.user?.id
+);
 
 interface UserRecord {
   id: string;
@@ -189,6 +232,9 @@ interface RoleRecord {
   id: string;
   _id?: string;
   name: string;
+  code?: string;
+  type?: 'SYSTEM' | 'CUSTOM';
+  active?: boolean;
 }
 
 const props = defineProps<{
@@ -197,11 +243,32 @@ const props = defineProps<{
   totalUsers?: number;
 }>();
 
-const resolveRoleName = (roleIds: string[] | undefined) => {
-  if (!roleIds || roleIds.length === 0) return t('users.roles.user');
-  const roleId = roleIds[0];
-  const role = props.roles.find((r) => r.id === roleId || r._id === roleId);
-  return role ? role.name : t('users.roles.user');
+const resolveUserRoles = (roleIds: string[] | undefined) => {
+  if (!roleIds || roleIds.length === 0) {
+    return [
+      {
+        id: 'none',
+        name: t('users.roles.user') || 'Usuario',
+        isCustom: false,
+        active: true,
+      },
+    ];
+  }
+  return roleIds.map((roleId) => {
+    const role = props.roles.find(
+      (r) => r.id === roleId || r._id === roleId || r.code === roleId
+    );
+    if (!role) {
+      return { id: roleId, name: roleId, isCustom: false, active: true };
+    }
+    return {
+      id: role.id || roleId,
+      name: role.name || role.code || roleId,
+      code: role.code,
+      isCustom: role.type === 'CUSTOM',
+      active: role.active !== false,
+    };
+  });
 };
 
 const statusLabel = (status: string) => {
@@ -231,5 +298,6 @@ defineEmits<{
   block: [user: UserRecord];
   unblock: [user: UserRecord];
   adminResetPassword: [user: UserRecord];
+  assignRoles: [user: UserRecord];
 }>();
 </script>

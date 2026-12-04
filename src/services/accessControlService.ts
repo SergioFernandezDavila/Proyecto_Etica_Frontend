@@ -2,6 +2,7 @@ import { apiClient as api } from '@/api';
 import type { ApiResponse } from '@/api/types';
 
 export type AccessType = 'MAC' | 'RBAC' | 'DAC';
+export type ScopeType = 'ANY' | 'OWN' | 'ASSIGNED' | 'MATCHED';
 
 export interface ModuleInfo {
   code: string;
@@ -21,7 +22,7 @@ export interface RoleMatrixModuleAccess {
   resource: string;
   accessType: AccessType;
   actions: string[];
-  scope?: string;
+  scope?: ScopeType;
 }
 
 export interface RoleMatrixRow {
@@ -45,6 +46,7 @@ export interface RoleModuleAccessUpdate {
   resource: string;
   accessType: AccessType;
   actions: string[];
+  scope?: ScopeType;
 }
 
 export interface RoleMatrixRowUpdate {
@@ -59,7 +61,7 @@ export interface RoleMatrixBatchUpdatePayload {
 export interface PermissionEntry {
   resource: string;
   action: string;
-  scope?: string;
+  scope?: ScopeType;
   accessType?: AccessType;
 }
 

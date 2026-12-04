@@ -158,7 +158,7 @@
 
   onUnmounted(() => {
     // Clean up the global callback to avoid memory leaks
-    delete window.onRecaptchaLoaded;
+    window.onRecaptchaLoaded;
   });
 
   const resetRecaptcha = () => {

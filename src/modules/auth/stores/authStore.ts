@@ -64,12 +64,14 @@ export const useAuthStore = defineStore('auth', () => {
       permissionsLoaded.value = true;
     } catch (err) {
       console.error('Error loading permissions:', err);
+      permissions.value = [];
+      permissionsLoaded.value = true;
     }
   }
 
   function can(resource: string, action: string): boolean {
-    if (user.value?.roles?.includes('ADMIN')) return true;
-    if (!permissionsLoaded.value) return true;
+    if (user.value?.roles?.includes('ADMIN') || user.value?.userType === 'ADMIN') return true;
+    if (!permissionsLoaded.value) return false;
     return permissions.value.some((p) => p.resource === resource && p.action === action);
   }
   async function login(payload: LoginPayload) {
@@ -113,6 +115,7 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('refresh_token', res.refreshToken);
       token.value = res.accessToken;
       user.value = parseJwt(res.accessToken) as UserClaims;
+      await loadPermissions();
 
       if (res.mustChangePassword) {
         localStorage.setItem('must_change_password', 'true');
@@ -181,6 +184,7 @@ export const useAuthStore = defineStore('auth', () => {
     resendTemporaryPassword,
     clearError,
     permissions,
+    permissionsLoaded,
     can,
     loadPermissions,
   };

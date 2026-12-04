@@ -15,6 +15,9 @@ const getRoleIdByUserType = (userType: UserType): string => {
 export interface Role {
   id: string;
   name: string;
+  code?: string;
+  type?: 'SYSTEM' | 'CUSTOM';
+  active?: boolean;
   [key: string]: unknown;
 }
 
@@ -53,6 +56,14 @@ export const userService = {
     }
 
     const response = await api.post<ApiResponse<User>>('/users', apiPayload);
+    return response.data.data;
+  },
+
+  async assignUserRoles(userId: string, roleIds: string[]): Promise<User> {
+    const response = await api.put<ApiResponse<User>>(
+      `/users/${userId}/role`,
+      { roleIds }
+    );
     return response.data.data;
   },
 

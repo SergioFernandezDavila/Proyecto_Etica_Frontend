@@ -17,9 +17,7 @@
       <div class="flex flex-col md:flex-row gap-4">
         <div class="flex-1">
           <div class="relative">
-            <div
-              class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"
-            >
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
               <IconLucideSearch class="w-5 h-5 text-secondary" />
             </div>
             <input
@@ -50,12 +48,7 @@
           </p>
         </div>
         <div class="flex gap-2">
-          <fwb-button
-            v-if="searchQuery"
-            @click="clearSearch"
-            color="alternative"
-            size="sm"
-          >
+          <fwb-button v-if="searchQuery" @click="clearSearch" color="alternative" size="sm">
             {{ t('users.view.clearSearch') }}
           </fwb-button>
           <div class="flex items-center space-x-2">
@@ -101,6 +94,7 @@
       @unblock="handleUnblock"
       @adminResetPassword="handleAdminResetPassword"
       @viewDetails="openDetailsModal"
+      @assignRoles="openAssignRolesModal"
     />
 
     <Pagination
@@ -114,9 +108,7 @@
     <fwb-modal v-if="showModal" @close="closeModal">
       <template #header>
         <div class="text-lg font-semibold">
-          {{
-            isEditing ? t('users.view.editTitle') : t('users.view.createTitle')
-          }}
+          {{ isEditing ? t('users.view.editTitle') : t('users.view.createTitle') }}
         </div>
       </template>
       <template #body>
@@ -141,9 +133,7 @@
         <div class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ t('users.view.ownerInfo') }}
               </label>
               <p class="mt-1 text-sm text-primary">
@@ -151,9 +141,7 @@
               </p>
             </div>
             <div>
-              <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ t('users.table.email') }}
               </label>
               <p class="mt-1 text-sm text-primary">
@@ -161,9 +149,7 @@
               </p>
             </div>
             <div>
-              <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ t('users.table.phone') }}
               </label>
               <p class="mt-1 text-sm text-primary">
@@ -171,9 +157,7 @@
               </p>
             </div>
             <div>
-              <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ t('users.table.ciNit') }}
               </label>
               <p class="mt-1 text-sm text-primary">
@@ -181,9 +165,7 @@
               </p>
             </div>
             <div>
-              <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ t('users.table.role') }}
               </label>
               <p class="mt-1 text-sm text-primary">
@@ -191,9 +173,7 @@
               </p>
             </div>
             <div>
-              <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ t('users.table.status') }}
               </label>
               <p class="mt-1 text-sm text-primary">
@@ -208,9 +188,7 @@
             </h3>
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {{ t('users.view.address') }}
                 </label>
                 <p class="mt-1 text-sm text-primary">
@@ -218,9 +196,7 @@
                 </p>
               </div>
               <div>
-                <label
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {{ t('users.view.properties') }}
                 </label>
                 <p class="mt-1 text-sm text-primary">
@@ -234,32 +210,21 @@
             </div>
           </div>
 
-          <div
-            v-if="selectedUser?.userType === 'INTERESTED_CLIENT'"
-            class="border-t pt-4"
-          >
+          <div v-if="selectedUser?.userType === 'INTERESTED_CLIENT'" class="border-t pt-4">
             <h3 class="text-md font-semibold mb-2">
               {{ t('users.view.clientPrefs') }}
             </h3>
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {{ t('users.view.budget') }}
                 </label>
                 <p class="mt-1 text-sm text-primary">
-                  {{
-                    selectedUser?.budget
-                      ? `$${selectedUser.budget}`
-                      : t('common.notAvailable')
-                  }}
+                  {{ selectedUser?.budget ? `$${selectedUser.budget}` : t('common.notAvailable') }}
                 </p>
               </div>
               <div>
-                <label
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {{ t('users.view.preferredZone') }}
                 </label>
                 <p class="mt-1 text-sm text-primary">
@@ -267,22 +232,15 @@
                 </p>
               </div>
               <div>
-                <label
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {{ t('users.view.preferredPropertyType') }}
                 </label>
                 <p class="mt-1 text-sm text-primary">
-                  {{
-                    selectedUser?.preferredPropertyType ||
-                    t('common.notAvailable')
-                  }}
+                  {{ selectedUser?.preferredPropertyType || t('common.notAvailable') }}
                 </p>
               </div>
               <div>
-                <label
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {{ t('users.view.rooms') }}
                 </label>
                 <p class="mt-1 text-sm text-primary">
@@ -292,10 +250,7 @@
             </div>
           </div>
 
-          <div
-            v-if="selectedUser?.status === 'INACTIVE'"
-            class="border-t pt-4 flex justify-end"
-          >
+          <div v-if="selectedUser?.status === 'INACTIVE'" class="border-t pt-4 flex justify-end">
             <fwb-button @click="handleRemove(selectedUser)" color="red">
               <div class="flex items-center">
                 <IconLucideTrash class="w-4 h-4 mr-2" />
@@ -368,19 +323,19 @@
     <!-- Modal Bloquear Usuario -->
     <fwb-modal v-if="showBlockModal" @close="cancelBlock">
       <template #header>
-        <div class="text-lg font-bold text-red-600 dark:text-red-400">
-          Bloquear Usuario
-        </div>
+        <div class="text-lg font-bold text-red-600 dark:text-red-400">Bloquear Usuario</div>
       </template>
       <template #body>
         <div class="space-y-4">
           <p class="text-sm text-gray-700 dark:text-gray-300">
             ¿Está seguro de que desea bloquear el acceso al usuario
-            <strong>{{ userToBlock?.fullName || userToBlock?.email }}</strong>?
-            El usuario no podrá iniciar sesión en el sistema mientras permanezca bloqueado.
+            <strong>{{ userToBlock?.fullName || userToBlock?.email }}</strong>
+            ? El usuario no podrá iniciar sesión en el sistema mientras permanezca bloqueado.
           </p>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1">
+            <label
+              class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1"
+            >
               Motivo del bloqueo
             </label>
             <input
@@ -394,8 +349,86 @@
             <fwb-button @click="cancelBlock" color="alternative">
               {{ t('common.cancel') }}
             </fwb-button>
-            <fwb-button @click="confirmBlock" color="red">
-              Confirmar Bloqueo
+            <fwb-button @click="confirmBlock" color="red">Confirmar Bloqueo</fwb-button>
+          </div>
+        </div>
+      </template>
+    </fwb-modal>
+
+    <!-- Modal Asignar Roles a Usuario -->
+    <fwb-modal v-if="showAssignRolesModal" @close="showAssignRolesModal = false" size="md">
+      <template #header>
+        <div>
+          <div class="text-lg font-bold text-gray-900 dark:text-white">Asignar Roles a Usuario</div>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            {{ userToAssignRoles?.fullName || userToAssignRoles?.email }}
+          </p>
+        </div>
+      </template>
+      <template #body>
+        <div class="space-y-4">
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto p-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700"
+          >
+            <label
+              v-for="r in roles.filter((role) => role.active !== false)"
+              :key="r.id"
+              class="flex items-start gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer select-none text-xs"
+              :class="[
+                selectedUserRoleIds.includes(r.id)
+                  ? 'bg-blue-50/80 border-blue-300 dark:bg-blue-900/20 dark:border-blue-700 shadow-xs'
+                  : 'bg-white border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-750',
+              ]"
+            >
+              <input
+                type="checkbox"
+                :checked="selectedUserRoleIds.includes(r.id)"
+                @change="toggleUserRoleSelection(r.id)"
+                class="mt-0.5 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-700 dark:border-gray-600 cursor-pointer"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-gray-900 dark:text-white truncate">
+                    {{ r.name }}
+                  </span>
+                  <span
+                    class="px-1.5 py-0.5 text-[10px] font-semibold rounded"
+                    :class="
+                      r.type === 'CUSTOM'
+                        ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300'
+                        : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
+                    "
+                  >
+                    {{ r.type === 'CUSTOM' ? 'CUSTOM' : 'SYSTEM' }}
+                  </span>
+                </div>
+                <p
+                  v-if="r.description"
+                  class="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5"
+                >
+                  {{ r.description }}
+                </p>
+              </div>
+            </label>
+          </div>
+
+          <p
+            v-if="selectedUserRoleIds.length === 0"
+            class="text-xs text-red-600 dark:text-red-400 font-medium"
+          >
+            Debe seleccionar al menos un rol.
+          </p>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <fwb-button @click="showAssignRolesModal = false" color="alternative">
+              Cancelar
+            </fwb-button>
+            <fwb-button
+              @click="confirmAssignRoles"
+              gradient="blue"
+              :disabled="selectedUserRoleIds.length === 0 || assigningRoles"
+            >
+              {{ assigningRoles ? 'Guardando...' : 'Guardar Roles' }}
             </fwb-button>
           </div>
         </div>
@@ -405,329 +438,366 @@
 </template>
 
 <script setup lang="ts">
-import IconLucideSearch from '~icons/lucide/search';
-import IconLucideTrash from '~icons/lucide/trash';
-import IconLucideKey from '~icons/lucide/key';
-import { onMounted, ref, computed, watch } from 'vue';
-import { FwbModal, FwbButton, FwbAlert } from 'flowbite-vue';
-import { useUsers } from '@/composables/useUsers';
-import UserForm from '@/components/users/UserForm.vue';
-import UsersTable from '@/components/users/UsersTable.vue';
-import Pagination from '@/components/ui/Pagination.vue';
-import { useI18n } from 'vue-i18n';
-import { handleApiError } from '@/api/errorHandler';
+  import IconLucideSearch from '~icons/lucide/search';
+  import IconLucideTrash from '~icons/lucide/trash';
+  import IconLucideKey from '~icons/lucide/key';
+  import { onMounted, ref, computed, watch } from 'vue';
+  import { FwbModal, FwbButton, FwbAlert } from 'flowbite-vue';
+  import { useUsers } from '@/composables/useUsers';
+  import UserForm from '@/components/users/UserForm.vue';
+  import UsersTable from '@/components/users/UsersTable.vue';
+  import Pagination from '@/components/ui/Pagination.vue';
+  import { useI18n } from 'vue-i18n';
+  import { handleApiError } from '@/api/errorHandler';
 
-const { t } = useI18n();
+  const { t } = useI18n();
 
-interface UserRecord {
-  id: string;
-  fullName?: string;
-  name?: string;
-  email: string;
-  phone?: string;
-  taxId?: string;
-  userType?: string;
-  primaryRoleIds?: string[];
-  status: string;
-  budget?: number;
-  preferredZone?: string;
-  preferredPropertyType?: string;
-  preferredRooms?: number | string;
-  address?: string;
-  propertyIds?: string[];
-}
-
-const {
-  users,
-  roles,
-  loading,
-  currentPage,
-  pageSize,
-  totalPages,
-  totalUsers,
-  statusFilter,
-  load,
-  create,
-  remove,
-  deactivate,
-  reactivate,
-  resendPassword,
-  block,
-  unblock,
-  adminResetPassword,
-  update,
-  fetchUserProfile,
-} = useUsers();
-
-// Initialize status filter
-statusFilter.value = 'ALL';
-
-const showModal = ref(false);
-const isEditing = ref(false);
-const editingUser = ref<UserRecord | null>(null);
-const formKey = ref(0);
-
-const searchQuery = ref('');
-const searchTimeout = ref<ReturnType<typeof setTimeout>>();
-
-const toast = ref({ visible: false, message: '', type: 'success' });
-
-const showDetailsModal = ref(false);
-const selectedUser = ref<UserRecord | null>(null);
-
-const showDeactivateModal = ref(false);
-const showRemoveModal = ref(false);
-const userToDeactivate = ref<UserRecord | null>(null);
-const userToRemove = ref<UserRecord | null>(null);
-const showBlockModal = ref(false);
-const userToBlock = ref<UserRecord | null>(null);
-const blockReason = ref('Bloqueado por administrador');
-
-const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-  toast.value = { visible: true, message, type };
-  setTimeout(() => {
-    toast.value.visible = false;
-  }, 5000);
-};
-
-const filteredUsers = computed(() => {
-  let filtered = users.value;
-
-  if (searchQuery.value && searchQuery.value.trim() !== '') {
-    const searchTerm = searchQuery.value.trim().toLowerCase();
-    filtered = filtered.filter((user) => {
-      const fullName = user.fullName?.toLowerCase() || '';
-      const email = user.email?.toLowerCase() || '';
-      return fullName.includes(searchTerm) || email.includes(searchTerm);
-    });
+  interface UserRecord {
+    id: string;
+    fullName?: string;
+    name?: string;
+    email: string;
+    phone?: string;
+    taxId?: string;
+    userType?: string;
+    primaryRoleIds?: string[];
+    status: string;
+    budget?: number;
+    preferredZone?: string;
+    preferredPropertyType?: string;
+    preferredRooms?: number | string;
+    address?: string;
+    propertyIds?: string[];
   }
 
-  return filtered;
-});
+  const {
+    users,
+    roles,
+    loading,
+    currentPage,
+    pageSize,
+    totalPages,
+    totalUsers,
+    statusFilter,
+    load,
+    create,
+    remove,
+    deactivate,
+    reactivate,
+    resendPassword,
+    block,
+    unblock,
+    adminResetPassword,
+    assignRoles,
+    update,
+    fetchUserProfile,
+  } = useUsers();
 
-watch(statusFilter, () => {
-  currentPage.value = 0;
-  load();
-});
+  // Initialize status filter
+  statusFilter.value = 'ALL';
 
-watch(pageSize, () => {
-  currentPage.value = 0;
-  load();
-});
+  const showModal = ref(false);
+  const isEditing = ref(false);
+  const editingUser = ref<UserRecord | null>(null);
+  const formKey = ref(0);
 
-const handleSearch = () => {
-  currentPage.value = 0;
-  clearTimeout(searchTimeout.value);
-  searchTimeout.value = setTimeout(() => {
-    load(searchQuery.value);
-  }, 300);
-};
+  const searchQuery = ref('');
+  const searchTimeout = ref<ReturnType<typeof setTimeout>>();
 
-const clearSearch = () => {
-  searchQuery.value = '';
-  currentPage.value = 0;
-  load();
-};
+  const toast = ref({ visible: false, message: '', type: 'success' });
 
-const openCreateModal = () => {
-  editingUser.value = null;
-  isEditing.value = false;
-  formKey.value++;
-  showModal.value = true;
-};
+  const showDetailsModal = ref(false);
+  const selectedUser = ref<UserRecord | null>(null);
 
-const openEditModal = async (user: UserRecord) => {
-  loading.value = true;
-  try {
-    const profile = await fetchUserProfile(user.id);
-    editingUser.value = { ...user, ...profile };
-    isEditing.value = true;
+  const showDeactivateModal = ref(false);
+  const showRemoveModal = ref(false);
+  const userToDeactivate = ref<UserRecord | null>(null);
+  const userToRemove = ref<UserRecord | null>(null);
+  const showBlockModal = ref(false);
+  const userToBlock = ref<UserRecord | null>(null);
+  const blockReason = ref('Bloqueado por administrador');
+
+  const showAssignRolesModal = ref(false);
+  const userToAssignRoles = ref<UserRecord | null>(null);
+  const selectedUserRoleIds = ref<string[]>([]);
+  const assigningRoles = ref(false);
+
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    toast.value = { visible: true, message, type };
+    setTimeout(() => {
+      toast.value.visible = false;
+    }, 5000);
+  };
+
+  const filteredUsers = computed(() => {
+    let filtered = users.value;
+
+    if (searchQuery.value && searchQuery.value.trim() !== '') {
+      const searchTerm = searchQuery.value.trim().toLowerCase();
+      filtered = filtered.filter((user) => {
+        const fullName = user.fullName?.toLowerCase() || '';
+        const email = user.email?.toLowerCase() || '';
+        return fullName.includes(searchTerm) || email.includes(searchTerm);
+      });
+    }
+
+    return filtered;
+  });
+
+  watch(statusFilter, () => {
+    currentPage.value = 0;
+    load();
+  });
+
+  watch(pageSize, () => {
+    currentPage.value = 0;
+    load();
+  });
+
+  const handleSearch = () => {
+    currentPage.value = 0;
+    clearTimeout(searchTimeout.value);
+    searchTimeout.value = setTimeout(() => {
+      load(searchQuery.value);
+    }, 300);
+  };
+
+  const clearSearch = () => {
+    searchQuery.value = '';
+    currentPage.value = 0;
+    load();
+  };
+
+  const openCreateModal = () => {
+    editingUser.value = null;
+    isEditing.value = false;
     formKey.value++;
     showModal.value = true;
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  } finally {
-    loading.value = false;
-  }
-};
+  };
 
-const closeModal = () => {
-  showModal.value = false;
-  editingUser.value = null;
-};
-
-const openDetailsModal = async (user: UserRecord) => {
-  loading.value = true;
-  try {
-    const profile = await fetchUserProfile(user.id);
-    selectedUser.value = { ...user, ...profile };
-    showDetailsModal.value = true;
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  } finally {
-    loading.value = false;
-  }
-};
-
-const closeDetailsModal = () => {
-  showDetailsModal.value = false;
-  selectedUser.value = null;
-};
-
-const handleSubmit = async (formData: Record<string, unknown>) => {
-  const taxId = formData.taxId?.toString().trim().toLowerCase();
-  if (formData.userType === 'OWNER' && taxId) {
-    const duplicateOwner = users.value.find(
-      (user) =>
-        user.taxId?.toString().trim().toLowerCase() === taxId &&
-        user.id !== editingUser.value?.id
-    );
-    if (duplicateOwner) {
-      showToast(t('users.view.duplicateCiWarning'), 'error');
-      return;
+  const openEditModal = async (user: UserRecord) => {
+    loading.value = true;
+    try {
+      const profile = await fetchUserProfile(user.id);
+      editingUser.value = { ...user, ...profile };
+      isEditing.value = true;
+      formKey.value++;
+      showModal.value = true;
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    } finally {
+      loading.value = false;
     }
-  }
-  try {
-    if (isEditing.value && editingUser.value) {
-      await update(editingUser.value.id as string, formData);
+  };
+
+  const closeModal = () => {
+    showModal.value = false;
+    editingUser.value = null;
+  };
+
+  const openDetailsModal = async (user: UserRecord) => {
+    loading.value = true;
+    try {
+      const profile = await fetchUserProfile(user.id);
+      selectedUser.value = { ...user, ...profile };
+      showDetailsModal.value = true;
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  const closeDetailsModal = () => {
+    showDetailsModal.value = false;
+    selectedUser.value = null;
+  };
+
+  const handleSubmit = async (formData: Record<string, unknown>) => {
+    const taxId = formData.taxId?.toString().trim().toLowerCase();
+    if (formData.userType === 'OWNER' && taxId) {
+      const duplicateOwner = users.value.find(
+        (user) =>
+          user.taxId?.toString().trim().toLowerCase() === taxId && user.id !== editingUser.value?.id
+      );
+      if (duplicateOwner) {
+        showToast(t('users.view.duplicateCiWarning'), 'error');
+        return;
+      }
+    }
+    try {
+      if (isEditing.value && editingUser.value) {
+        await update(editingUser.value.id as string, formData);
+        showToast(t('users.view.userUpdated'));
+      } else {
+        await create(formData);
+        showToast(t('users.view.userCreated'));
+      }
+      closeModal();
+      clearSearch();
+    } catch (e: unknown) {
+      const appError = handleApiError(e);
+      let errorMessage = appError.message;
+
+      if (errorMessage.includes('TaxId already exists')) {
+        errorMessage = t('users.view.duplicateCiWarning');
+      } else if (errorMessage.includes('Email already exists')) {
+        errorMessage = `⚠️ ${t('users.view.duplicateEmail')}`;
+      }
+
+      showToast(errorMessage, 'error');
+      console.error('Error submitting user:', e);
+    }
+  };
+
+  const handleDeactivate = (user: UserRecord) => {
+    userToDeactivate.value = user;
+    showDeactivateModal.value = true;
+  };
+
+  const confirmDeactivate = async () => {
+    if (!userToDeactivate.value) return;
+    try {
+      await deactivate(userToDeactivate.value.id as string);
       showToast(t('users.view.userUpdated'));
-    } else {
-      await create(formData);
-      showToast(t('users.view.userCreated'));
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    } finally {
+      showDeactivateModal.value = false;
+      userToDeactivate.value = null;
     }
-    closeModal();
-    clearSearch();
-  } catch (e: unknown) {
-    const appError = handleApiError(e);
-    let errorMessage = appError.message;
+  };
 
-    if (errorMessage.includes('TaxId already exists')) {
-      errorMessage = t('users.view.duplicateCiWarning');
-    } else if (errorMessage.includes('Email already exists')) {
-      errorMessage = `⚠️ ${t('users.view.duplicateEmail')}`;
-    }
-
-    showToast(errorMessage, 'error');
-    console.error('Error submitting user:', e);
-  }
-};
-
-const handleDeactivate = (user: UserRecord) => {
-  userToDeactivate.value = user;
-  showDeactivateModal.value = true;
-};
-
-const confirmDeactivate = async () => {
-  if (!userToDeactivate.value) return;
-  try {
-    await deactivate(userToDeactivate.value.id as string);
-    showToast(t('users.view.userUpdated'));
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  } finally {
+  const cancelDeactivate = () => {
     showDeactivateModal.value = false;
     userToDeactivate.value = null;
-  }
-};
+  };
 
-const cancelDeactivate = () => {
-  showDeactivateModal.value = false;
-  userToDeactivate.value = null;
-};
+  const handleRemove = (user: UserRecord) => {
+    userToRemove.value = user;
+    showRemoveModal.value = true;
+  };
 
-const handleRemove = (user: UserRecord) => {
-  userToRemove.value = user;
-  showRemoveModal.value = true;
-};
+  const confirmRemove = async () => {
+    if (!userToRemove.value) return;
+    try {
+      await remove(userToRemove.value.id as string);
+      showToast(t('users.view.userUpdated'));
+      closeDetailsModal();
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    } finally {
+      showRemoveModal.value = false;
+      userToRemove.value = null;
+    }
+  };
 
-const confirmRemove = async () => {
-  if (!userToRemove.value) return;
-  try {
-    await remove(userToRemove.value.id as string);
-    showToast(t('users.view.userUpdated'));
-    closeDetailsModal();
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  } finally {
+  const cancelRemove = () => {
     showRemoveModal.value = false;
     userToRemove.value = null;
-  }
-};
+  };
 
-const cancelRemove = () => {
-  showRemoveModal.value = false;
-  userToRemove.value = null;
-};
-
-const handleReactivate = async (user: UserRecord) => {
-  try {
-    await reactivate(user.id as string);
-    showToast(t('users.view.userUpdated'));
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  }
-};
-
-const handleResend = async (user: UserRecord) => {
-  try {
-    await resendPassword(user.email as string);
-    showToast(t('users.view.resendSuccess', { email: user.email }));
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  }
-};
-
-const handleBlock = (user: UserRecord) => {
-  userToBlock.value = user;
-  blockReason.value = 'Bloqueado por administrador';
-  showBlockModal.value = true;
-};
-
-const confirmBlock = async () => {
-  if (!userToBlock.value) return;
-  try {
-    await block(userToBlock.value.id as string, blockReason.value);
-    showToast(`Usuario ${userToBlock.value.fullName || userToBlock.value.email} bloqueado correctamente`);
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  } finally {
-    showBlockModal.value = false;
-    userToBlock.value = null;
-  }
-};
-
-const cancelBlock = () => {
-  showBlockModal.value = false;
-  userToBlock.value = null;
-};
-
-const handleUnblock = async (user: UserRecord) => {
-  try {
-    await unblock(user.id as string);
-    showToast(`Usuario ${user.fullName || user.email} desbloqueado exitosamente`);
-  } catch (e) {
-    showToast(handleApiError(e).message, 'error');
-  }
-};
-
-const handleAdminResetPassword = async (user: UserRecord) => {
-  if (
-    confirm(
-      `¿Está seguro de restablecer administrativamente la contraseña para ${
-        user.fullName || user.email
-      }? Se generará una contraseña temporal robusta y se enviará a su correo.`
-    )
-  ) {
+  const handleReactivate = async (user: UserRecord) => {
     try {
-      await adminResetPassword(user.id as string);
-      showToast(
-        `Contraseña restablecida exitosamente para ${user.email}. Se han enviado las nuevas credenciales por correo.`
-      );
+      await reactivate(user.id as string);
+      showToast(t('users.view.userUpdated'));
     } catch (e) {
       showToast(handleApiError(e).message, 'error');
     }
-  }
-};
+  };
 
-onMounted(load);
+  const handleResend = async (user: UserRecord) => {
+    try {
+      await resendPassword(user.email as string);
+      showToast(t('users.view.resendSuccess', { email: user.email }));
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    }
+  };
+
+  const handleBlock = (user: UserRecord) => {
+    userToBlock.value = user;
+    blockReason.value = 'Bloqueado por administrador';
+    showBlockModal.value = true;
+  };
+
+  const confirmBlock = async () => {
+    if (!userToBlock.value) return;
+    try {
+      await block(userToBlock.value.id as string, blockReason.value);
+      showToast(
+        `Usuario ${userToBlock.value.fullName || userToBlock.value.email} bloqueado correctamente`
+      );
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    } finally {
+      showBlockModal.value = false;
+      userToBlock.value = null;
+    }
+  };
+
+  const cancelBlock = () => {
+    showBlockModal.value = false;
+    userToBlock.value = null;
+  };
+
+  const handleUnblock = async (user: UserRecord) => {
+    try {
+      await unblock(user.id as string);
+      showToast(`Usuario ${user.fullName || user.email} desbloqueado exitosamente`);
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    }
+  };
+
+  const handleAdminResetPassword = async (user: UserRecord) => {
+    if (
+      confirm(
+        `¿Está seguro de restablecer administrativamente la contraseña para ${
+          user.fullName || user.email
+        }? Se generará una contraseña temporal robusta y se enviará a su correo.`
+      )
+    ) {
+      try {
+        await adminResetPassword(user.id as string);
+        showToast(
+          `Contraseña restablecida exitosamente para ${user.email}. Se han enviado las nuevas credenciales por correo.`
+        );
+      } catch (e) {
+        showToast(handleApiError(e).message, 'error');
+      }
+    }
+  };
+
+  // --- Asignación de Roles ---
+  const openAssignRolesModal = (user: UserRecord) => {
+    userToAssignRoles.value = user;
+    selectedUserRoleIds.value = [...(user.primaryRoleIds || [])];
+    showAssignRolesModal.value = true;
+  };
+
+  const toggleUserRoleSelection = (roleId: string) => {
+    if (selectedUserRoleIds.value.includes(roleId)) {
+      selectedUserRoleIds.value = selectedUserRoleIds.value.filter((id) => id !== roleId);
+    } else {
+      selectedUserRoleIds.value.push(roleId);
+    }
+  };
+
+  const confirmAssignRoles = async () => {
+    if (!userToAssignRoles.value || selectedUserRoleIds.value.length === 0) return;
+    assigningRoles.value = true;
+    try {
+      await assignRoles(userToAssignRoles.value.id, selectedUserRoleIds.value);
+      showToast('Roles actualizados correctamente');
+      showAssignRolesModal.value = false;
+      userToAssignRoles.value = null;
+    } catch (e) {
+      showToast(handleApiError(e).message, 'error');
+    } finally {
+      assigningRoles.value = false;
+    }
+  };
+
+  onMounted(load);
 </script>

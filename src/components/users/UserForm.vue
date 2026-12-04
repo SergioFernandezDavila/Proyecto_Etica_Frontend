@@ -154,6 +154,66 @@
       </select>
     </div>
 
+    <!-- Selector de Roles Activos (Creación) -->
+    <div v-if="!isEditing" class="space-y-3 border-t pt-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white">
+            Roles Asignados *
+          </label>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            Rol base del sistema preseleccionado según el tipo de usuario. Puedes seleccionar roles adicionales (incluidos roles personalizados CUSTOM).
+          </p>
+        </div>
+        <span
+          class="text-xs font-semibold px-2 py-0.5 rounded-full"
+          :class="selectedRoleIds.length > 0 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'"
+        >
+          {{ selectedRoleIds.length }} seleccionado(s)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto p-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+        <label
+          v-for="role in activeRolesList"
+          :key="role.id"
+          class="flex items-start gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer select-none text-xs"
+          :class="[
+            selectedRoleIds.includes(role.id)
+              ? 'bg-blue-50/80 border-blue-300 dark:bg-blue-900/20 dark:border-blue-700 shadow-xs'
+              : 'bg-white border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-750',
+          ]"
+        >
+          <input
+            type="checkbox"
+            :value="role.id"
+            :checked="selectedRoleIds.includes(role.id)"
+            @change="toggleRoleSelection(role.id)"
+            class="mt-0.5 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-700 dark:border-gray-600 cursor-pointer"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-gray-900 dark:text-white truncate">
+                {{ role.name }}
+              </span>
+              <span
+                class="px-1.5 py-0.2 text-[10px] font-semibold rounded"
+                :class="role.type === 'CUSTOM' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'"
+              >
+                {{ role.type === 'CUSTOM' ? 'CUSTOM' : 'SYSTEM' }}
+              </span>
+            </div>
+            <p v-if="role.description" class="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
+              {{ role.description }}
+            </p>
+          </div>
+        </label>
+      </div>
+      <p v-if="selectedRoleIds.length === 0" class="text-xs text-red-600 dark:text-red-400 font-medium">
+        Debes seleccionar al menos 1 rol para el usuario.
+      </p>
+    </div>
+
     <div
       v-if="!clientOnly && userType === 'EMPLOYEE'"
       class="space-y-4 border-t pt-4"
@@ -397,6 +457,11 @@ import type { UserFormValues } from '@/modules/auth/schemas/userSchema';
 import { useEmailValidation } from '@/composables/useEmailValidation';
 import { useAuthStore, type UserClaims } from '@/modules/auth';
 
+import {
+  accessControlService,
+  type RoleItem,
+} from '@/services/accessControlService';
+
 const { t } = useI18n();
 
 const props = defineProps<{
@@ -404,6 +469,7 @@ const props = defineProps<{
   isEditing?: boolean;
   clientOnly?: boolean;
   ownerOnly?: boolean;
+  availableRoles?: RoleItem[];
 }>();
 
 const emit = defineEmits(['submit', 'cancel']);
@@ -482,6 +548,34 @@ const { defineField, handleSubmit, values, setValues, errors, resetForm } =
     initialValues: mapInitialData(),
   });
 
+const internalRoles = ref<RoleItem[]>([]);
+const activeRolesList = computed(() => {
+  const source =
+    props.availableRoles && props.availableRoles.length > 0
+      ? props.availableRoles
+      : internalRoles.value;
+  return source.filter((r) => r.active !== false);
+});
+
+const selectedRoleIds = ref<string[]>([]);
+
+const updateBaseRoleForUserType = (newType: string) => {
+  const baseRoleId = getRoleIdByUserType(newType);
+  const customSelected = selectedRoleIds.value.filter((id) => {
+    const role = activeRolesList.value.find((r) => r.id === id);
+    return role?.type === 'CUSTOM';
+  });
+  selectedRoleIds.value = [baseRoleId, ...customSelected];
+};
+
+const toggleRoleSelection = (roleId: string) => {
+  if (selectedRoleIds.value.includes(roleId)) {
+    selectedRoleIds.value = selectedRoleIds.value.filter((id) => id !== roleId);
+  } else {
+    selectedRoleIds.value.push(roleId);
+  }
+};
+
 onMounted(async () => {
   if (isAdmin.value) {
     try {
@@ -490,6 +584,23 @@ onMounted(async () => {
       allUsers.value = res.data || [];
     } catch (e) {
       console.error('Failed to load agents for UserForm:', e);
+    }
+  }
+
+  if (!props.isEditing) {
+    try {
+      const rolesRes = await accessControlService.getRoles(0, 100);
+      internalRoles.value = rolesRes.data || [];
+      const currentUT =
+        userType.value ||
+        (props.ownerOnly
+          ? 'OWNER'
+          : props.clientOnly
+            ? 'INTERESTED_CLIENT'
+            : 'EMPLOYEE');
+      updateBaseRoleForUserType(currentUT);
+    } catch (e) {
+      console.error('Failed to load roles in UserForm:', e);
     }
   }
 });
@@ -594,6 +705,16 @@ watch(
   (val) => {
     if (val) {
       userType.value = 'INTERESTED_CLIENT';
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  userType,
+  (newType) => {
+    if (!props.isEditing && newType) {
+      updateBaseRoleForUserType(newType);
     }
   },
   { immediate: true }
@@ -974,12 +1095,17 @@ const onSubmit = async (formValues: UserFormValues) => {
         ? 'INTERESTED_CLIENT'
         : formValues.userType || 'INTERESTED_CLIENT';
 
+    const finalRoleIds =
+      selectedRoleIds.value.length > 0
+        ? [...selectedRoleIds.value]
+        : [getRoleIdByUserType(resolvedUserType)];
+
     payload = {
       firstName: (formValues.firstName || '').trim(),
       lastName: (formValues.lastName || '').trim(),
       email: (formValues.email || '').trim().toLowerCase(),
       userType: resolvedUserType,
-      roleIds: [getRoleIdByUserType(resolvedUserType)],
+      roleIds: finalRoleIds,
       birthDate: formValues.birthDate,
       phone: (formValues.phone || '').trim(),
       sendTemporaryCredentials: true,

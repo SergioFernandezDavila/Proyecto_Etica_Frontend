@@ -8,9 +8,13 @@ interface EnrichedUser extends User {
   [key: string]: unknown;
 }
 
-interface Role {
+export interface Role {
   id: string;
   name: string;
+  code: string;
+  type: 'SYSTEM' | 'CUSTOM';
+  active: boolean;
+  description?: string;
   [key: string]: unknown;
 }
 
@@ -178,6 +182,16 @@ export function useUsers() {
     }
   };
 
+  const assignRoles = async (userId: string, roleIds: string[]) => {
+    try {
+      await userService.assignUserRoles(userId, roleIds);
+      await load();
+    } catch (error) {
+      console.error('Error assigning roles:', error);
+      throw error;
+    }
+  };
+
   const adminResetPassword = async (id: string) => {
     try {
       await userService.adminResetPassword(id);
@@ -205,6 +219,7 @@ export function useUsers() {
     block,
     unblock,
     adminResetPassword,
+    assignRoles,
     update,
     fetchUserProfile,
   };
