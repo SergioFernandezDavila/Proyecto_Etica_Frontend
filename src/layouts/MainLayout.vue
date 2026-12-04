@@ -91,33 +91,6 @@
             />
           </template>
 
-          <!-- Security Officer Links -->
-          <template v-if="isSecurity && !isAdmin">
-            <NavLink
-              to="/dashboard/admin/audit"
-              :label="t('nav.audit')"
-              :icon="IconLucideShieldCheck"
-            />
-            <NavLink
-              v-if="authStore.can('reports', 'read')"
-              to="/dashboard/admin/inventory-report"
-              :label="'Reporte Inventario'"
-              :icon="IconLucideBarChart"
-            />
-            <NavLink
-              v-if="authStore.can('reports', 'read')"
-              to="/dashboard/reports/agent-ranking"
-              :label="t('nav.agentRanking')"
-              :icon="IconLucideTrophy"
-            />
-            <NavLink
-              v-if="authStore.can('reports', 'read')"
-              to="/dashboard/reports/property-visits"
-              :label="t('nav.propertyVisits')"
-              :icon="IconLucideBarChart2"
-            />
-          </template>
-
           <!-- Agent Links -->
           <template v-if="isAgent">
             <NavLink
@@ -190,7 +163,6 @@
           </NavLink>
 
           <NavLink
-            v-if="isAdmin || isAgent || isOwner || isClient || authStore.can('operations', 'read')"
             to="/dashboard/operations"
             :label="t('nav.operations')"
             :icon="IconLucideFileText"
@@ -348,8 +320,6 @@ const getUserTypeLabel = () => {
       return t('roleTypes.admin');
     case 'EMPLOYEE':
       return t('roleTypes.agent');
-    case 'SEGURIDAD':
-      return t('roleTypes.security', 'Oficial de Seguridad');
     case 'OWNER':
       return t('roleTypes.owner');
     case 'INTERESTED_CLIENT':
@@ -361,10 +331,6 @@ const getUserTypeLabel = () => {
 const isAdmin = computed(() => {
   const roles = (user.value?.roles || []) as string[];
   return roles.includes('ADMIN') || user.value?.userType === 'ADMIN';
-});
-const isSecurity = computed(() => {
-  const roles = (user.value?.roles || []) as string[];
-  return roles.includes('SEGURIDAD') || user.value?.userType === 'SEGURIDAD';
 });
 const isAgent = computed(() => {
   const roles = (user.value?.roles || []) as string[];
