@@ -41,6 +41,7 @@
     "roles": {
       "admin": "Administrator",
       "agent": "Employee / Agent",
+      "security": "Security Officer",
       "owner": "Owner",
       "client": "Interested Client",
       "user": "User"

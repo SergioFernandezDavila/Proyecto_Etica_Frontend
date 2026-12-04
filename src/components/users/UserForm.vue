@@ -154,8 +154,8 @@
       </select>
     </div>
 
-    <!-- Selector de Roles Activos (Creación) -->
-    <div v-if="!isEditing" class="space-y-3 border-t pt-4">
+    <!-- Selector de Roles Activos (Creación - solo Admin) -->
+    <div v-if="!isEditing && isAdmin && !clientOnly && !ownerOnly" class="space-y-3 border-t pt-4">
       <div class="flex items-center justify-between">
         <div>
           <label class="block text-sm font-bold text-gray-900 dark:text-white">
@@ -587,7 +587,7 @@ onMounted(async () => {
     }
   }
 
-  if (!props.isEditing) {
+  if (!props.isEditing && isAdmin.value && !props.clientOnly && !props.ownerOnly) {
     try {
       const rolesRes = await accessControlService.getRoles(0, 100);
       internalRoles.value = rolesRes.data || [];
@@ -602,6 +602,15 @@ onMounted(async () => {
     } catch (e) {
       console.error('Failed to load roles in UserForm:', e);
     }
+  } else if (!props.isEditing) {
+    const currentUT =
+      userType.value ||
+      (props.ownerOnly
+        ? 'OWNER'
+        : props.clientOnly
+          ? 'INTERESTED_CLIENT'
+          : 'EMPLOYEE');
+    updateBaseRoleForUserType(currentUT);
   }
 });
 
@@ -906,6 +915,7 @@ const getRoleIdByUserType = (userTypeVal: string): string => {
   const roles: Record<string, string> = {
     ADMIN: 'rol_admin',
     EMPLOYEE: 'rol_agent',
+    SEGURIDAD: 'rol_seguridad',
     OWNER: 'rol_owner',
     INTERESTED_CLIENT: 'rol_interested_client',
   };
@@ -927,6 +937,7 @@ const availableUserTypes = computed(() => {
   return [
     { value: 'ADMIN', label: t('users.roles.admin') },
     { value: 'EMPLOYEE', label: t('users.roles.agent') },
+    { value: 'SEGURIDAD', label: t('users.roles.security', 'Oficial de Seguridad') },
     { value: 'OWNER', label: t('users.roles.owner') },
     { value: 'INTERESTED_CLIENT', label: t('users.roles.client') },
   ];

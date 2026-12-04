@@ -1,4 +1,4 @@
-export type UserType = 'ADMIN' | 'EMPLOYEE' | 'OWNER' | 'INTERESTED_CLIENT';
+export type UserType = 'ADMIN' | 'EMPLOYEE' | 'SEGURIDAD' | 'OWNER' | 'INTERESTED_CLIENT';
 
 export type User = {
   id: string;

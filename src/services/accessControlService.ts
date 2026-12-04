@@ -101,16 +101,49 @@ export interface AccessControlAuditLog {
   timestamp: string;
   details?: string;
   ipAddress?: string;
+  status?: string;
+  sequenceNumber?: number;
+  previousHash?: string;
+  hash?: string;
 }
 
 export interface AccessControlAuditFilters {
   roleId?: string;
   roleCode?: string;
   action?: string;
+  status?: string;
   from?: string;
   to?: string;
   page?: number;
   pageSize?: number;
+}
+
+export interface AuditIntegrityIssue {
+  auditLogId: string;
+  sequenceNumber?: number;
+  reason: string;
+}
+
+export interface AuditIntegrityResponse {
+  valid: boolean;
+  totalRecords: number;
+  verifiedRecords: number;
+  issues: AuditIntegrityIssue[];
+  verifiedAt: string;
+  message: string;
+}
+
+export interface SecurityAlert {
+  id: string;
+  alertType: string;
+  severity: string;
+  message: string;
+  action?: string;
+  performedBy?: string;
+  ipAddress?: string;
+  auditLogId?: string;
+  createdAt: string;
+  dispatched: boolean;
 }
 
 export const accessControlService = {
@@ -179,6 +212,35 @@ export const accessControlService = {
   ): Promise<ApiResponse<AccessControlAuditLog[]>> {
     const response = await api.get<ApiResponse<AccessControlAuditLog[]>>('/roles/audit', {
       params: filters,
+    });
+    return response.data;
+  },
+
+  /**
+   * Verifica la integridad de la cadena HMAC-SHA256 de los logs de control de acceso
+   */
+  async verifyAuditIntegrity(): Promise<ApiResponse<AuditIntegrityResponse>> {
+    const response = await api.get<ApiResponse<AuditIntegrityResponse>>('/roles/audit/verify');
+    return response.data;
+  },
+
+  /**
+   * Exporta los logs filtrados de control de acceso a CSV
+   */
+  async exportAuditCsv(filters: AccessControlAuditFilters = {}): Promise<Blob> {
+    const response = await api.get('/roles/audit/export', {
+      params: filters,
+      responseType: 'blob',
+    });
+    return response.data as Blob;
+  },
+
+  /**
+   * Obtiene las alertas de seguridad generadas en control de acceso
+   */
+  async getSecurityAlerts(page = 0, pageSize = 20): Promise<ApiResponse<SecurityAlert[]>> {
+    const response = await api.get<ApiResponse<SecurityAlert[]>>('/roles/audit/alerts', {
+      params: { page, pageSize },
     });
     return response.data;
   },

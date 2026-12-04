@@ -359,7 +359,7 @@
       Swal.fire({
         icon: 'error',
         title: 'Acción No Permitida',
-        text: 'Los roles reservados del sistema (ADMIN, AGENT, OWNER, INTERESTED_CLIENT) están protegidos y no pueden eliminarse.',
+        text: 'Los roles reservados del sistema (ADMIN, SEGURIDAD, AGENT, OWNER, INTERESTED_CLIENT) están protegidos y no pueden eliminarse.',
         confirmButtonColor: '#2563eb',
       });
       return;

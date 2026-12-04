@@ -11,9 +11,9 @@ interface EnrichedUser extends User {
 export interface Role {
   id: string;
   name: string;
-  code: string;
-  type: 'SYSTEM' | 'CUSTOM';
-  active: boolean;
+  code?: string;
+  type?: 'SYSTEM' | 'CUSTOM';
+  active?: boolean;
   description?: string;
   [key: string]: unknown;
 }

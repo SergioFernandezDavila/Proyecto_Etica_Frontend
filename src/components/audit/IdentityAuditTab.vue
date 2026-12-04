@@ -31,6 +31,7 @@
             <option value="PASSWORD_CHANGE">CAMBIO DE CONTRASEÑA</option>
             <option value="USER_CREATE">CREAR USUARIO</option>
             <option value="USER_UPDATE">EDITAR USUARIO</option>
+            <option value="USER_ROLE_ASSIGN">ASIGNACIÓN DE ROLES</option>
             <option value="USER_DEACTIVATE">DESACTIVAR</option>
             <option value="USER_REACTIVATE">REACTIVAR</option>
           </select>
@@ -66,16 +67,109 @@
         </div>
       </div>
 
-      <div class="flex gap-3 mt-4">
-        <fwb-button @click="resetAndLoad" gradient="blue" size="sm">
-          <div class="flex items-center gap-2">
-            <IconLucideSearch class="w-4 h-4" />
-            {{ t('common.filter') }}
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+        <div class="flex gap-3">
+          <fwb-button @click="resetAndLoad" gradient="blue" size="sm">
+            <div class="flex items-center gap-2">
+              <IconLucideSearch class="w-4 h-4" />
+              {{ t('common.filter') }}
+            </div>
+          </fwb-button>
+          <fwb-button @click="clearFilters" color="alternative" size="sm">
+            {{ t('common.clearFilters') }}
+          </fwb-button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <fwb-button @click="handleVerifyIntegrity" :disabled="verifying" color="purple" size="sm">
+            <div class="flex items-center gap-1.5">
+              <IconLucideShieldCheck class="w-4 h-4" />
+              <span>{{ verifying ? 'Verificando...' : 'Verificar Integridad HMAC' }}</span>
+            </div>
+          </fwb-button>
+          <fwb-button @click="handleExportCsv" :disabled="exporting" color="green" size="sm">
+            <div class="flex items-center gap-1.5">
+              <IconLucideDownload class="w-4 h-4" />
+              <span>{{ exporting ? 'Exportando...' : 'Exportar CSV' }}</span>
+            </div>
+          </fwb-button>
+          <fwb-button @click="toggleAlerts" color="alternative" size="sm">
+            <div class="flex items-center gap-1.5">
+              <IconLucideAlertTriangle class="w-4 h-4 text-amber-500" />
+              <span>{{ showAlerts ? 'Ocultar Alertas' : 'Alertas de Seguridad' }}</span>
+            </div>
+          </fwb-button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="integrityResult"
+      class="p-4 rounded-xl border flex flex-col gap-2"
+      :class="
+        integrityResult.valid
+          ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-300'
+          : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-300'
+      "
+    >
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-semibold text-sm">
+          <IconLucideCheckCircle v-if="integrityResult.valid" class="w-5 h-5" />
+          <IconLucideAlertTriangle v-else class="w-5 h-5" />
+          <span>{{ integrityResult.message }}</span>
+        </div>
+        <button @click="integrityResult = null" class="text-xs underline cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+      <p class="text-xs opacity-80">
+        Verificados {{ integrityResult.verifiedRecords }} de {{ integrityResult.totalRecords }}
+        registros ({{ formatDateTime(integrityResult.verifiedAt) }}).
+      </p>
+      <ul v-if="integrityResult.issues?.length" class="text-xs list-disc pl-5 space-y-1 mt-1">
+        <li v-for="issue in integrityResult.issues" :key="issue.auditLogId">
+          #{{ issue.sequenceNumber ?? '?' }} ({{ issue.auditLogId }}): {{ issue.reason }}
+        </li>
+      </ul>
+    </div>
+
+    <div v-if="showAlerts" class="app-card p-4 space-y-3 border border-amber-200 dark:border-amber-800">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold flex items-center gap-2 text-amber-700 dark:text-amber-300">
+          <IconLucideAlertTriangle class="w-4 h-4" />
+          Alertas de Seguridad de Identidad
+        </h3>
+        <button @click="loadAlerts" class="text-xs text-blue-600 hover:underline cursor-pointer">
+          Actualizar
+        </button>
+      </div>
+      <div v-if="loadingAlerts" class="text-xs text-gray-500">Cargando alertas...</div>
+      <div v-else-if="alerts.length === 0" class="text-xs text-gray-500">
+        No se registraron alertas de seguridad en identidad.
+      </div>
+      <div v-else class="space-y-2 max-h-64 overflow-y-auto">
+        <div
+          v-for="alert in alerts"
+          :key="alert.id"
+          class="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 flex flex-col gap-1"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-black uppercase"
+              :class="
+                alert.severity === 'CRITICAL'
+                  ? 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+              "
+            >
+              {{ alert.severity }} · {{ alert.alertType }}
+            </span>
+            <span class="text-[11px] font-mono text-gray-400">
+              {{ formatDateTime(alert.createdAt) }}
+            </span>
           </div>
-        </fwb-button>
-        <fwb-button @click="clearFilters" color="alternative" size="sm">
-          {{ t('common.clearFilters') }}
-        </fwb-button>
+          <p class="text-xs text-gray-700 dark:text-gray-300">{{ alert.message }}</p>
+        </div>
       </div>
     </div>
 
@@ -310,6 +404,24 @@
               {{ selectedLog.details }}
             </div>
           </div>
+
+          <div
+            v-if="selectedLog.hash || selectedLog.sequenceNumber"
+            class="app-card p-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50/40 dark:bg-gray-800/40 space-y-1.5 text-[11px] font-mono"
+          >
+            <div class="text-[10px] font-sans font-black text-gray-400 uppercase tracking-widest">
+              Integridad Criptográfica (HMAC-SHA256)
+            </div>
+            <p class="text-gray-600 dark:text-gray-300">
+              Secuencia: #{{ selectedLog.sequenceNumber ?? '--' }}
+            </p>
+            <p class="text-gray-500 dark:text-gray-400 break-all">
+              Hash Previo: {{ selectedLog.previousHash || '--' }}
+            </p>
+            <p class="text-blue-600 dark:text-blue-400 break-all">
+              Hash Actual: {{ selectedLog.hash || '--' }}
+            </p>
+          </div>
         </div>
       </template>
       <template #footer>
@@ -327,7 +439,12 @@
   import { ref, computed, onMounted } from 'vue';
   import { useI18n } from 'vue-i18n';
 
-  import { auditService, type IdentityAuditLog } from '@/services/auditService';
+  import {
+    auditService,
+    type IdentityAuditLog,
+    type AuditIntegrityResponse,
+    type SecurityAlert,
+  } from '@/services/auditService';
   import { userService } from '@/services/userService';
   import type { User } from '@/types/user';
   import SearchableSelect, { type SelectItem } from '@/components/common/SearchableSelect.vue';
@@ -347,12 +464,21 @@
   import IconLucideEye from '~icons/lucide/eye';
   import IconLucideShieldCheck from '~icons/lucide/shield-check';
   import IconLucideArrowRight from '~icons/lucide/arrow-right';
+  import IconLucideDownload from '~icons/lucide/download';
+  import IconLucideAlertTriangle from '~icons/lucide/alert-triangle';
+  import IconLucideCheckCircle from '~icons/lucide/check-circle';
   import { handleApiError } from '@/api/errorHandler';
 
   const { t } = useI18n();
 
   const logs = ref<IdentityAuditLog[]>([]);
   const loading = ref(false);
+  const verifying = ref(false);
+  const exporting = ref(false);
+  const integrityResult = ref<AuditIntegrityResponse | null>(null);
+  const showAlerts = ref(false);
+  const loadingAlerts = ref(false);
+  const alerts = ref<SecurityAlert[]>([]);
   const selectedLog = ref<IdentityAuditLog | null>(null);
   const currentPage = ref(0);
   const pageSize = ref(10);
@@ -424,6 +550,7 @@
       USER_LOGOUT: 'LOGOUT',
       USER_CREATE: t('auditLogs.actions.creation'),
       USER_UPDATE: t('auditLogs.actions.edit'),
+      USER_ROLE_ASSIGN: t('auditLogs.actions.roleAssignment'),
       USER_DEACTIVATE: t('auditLogs.actions.deactivation'),
       USER_REACTIVATE: t('auditLogs.actions.reactivation'),
       PASSWORD_CHANGE: t('auditLogs.actions.passwordChange'),
@@ -431,11 +558,19 @@
     return map[action] || action;
   };
 
+  const buildFilterParams = () => ({
+    userId: filters.value.userId || undefined,
+    action: filters.value.action || undefined,
+    status: filters.value.status || undefined,
+    from: filters.value.from ? new Date(filters.value.from + 'T00:00:00Z').toISOString() : undefined,
+    to: filters.value.to ? new Date(filters.value.to + 'T23:59:59Z').toISOString() : undefined,
+  });
+
   const fetchLogs = async () => {
     loading.value = true;
     try {
       const res = await auditService.getIdentityAudit({
-        ...filters.value,
+        ...buildFilterParams(),
         page: currentPage.value,
         pageSize: pageSize.value,
       });
@@ -446,6 +581,56 @@
       console.error(handleApiError(error).message);
     } finally {
       loading.value = false;
+    }
+  };
+
+  const handleVerifyIntegrity = async () => {
+    verifying.value = true;
+    try {
+      const res = await auditService.verifyIdentityAuditIntegrity();
+      integrityResult.value = res.data;
+    } catch (error) {
+      console.error(handleApiError(error).message);
+    } finally {
+      verifying.value = false;
+    }
+  };
+
+  const handleExportCsv = async () => {
+    exporting.value = true;
+    try {
+      const blob = await auditService.exportIdentityAuditCsv(buildFilterParams());
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'identity-audit-logs.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(handleApiError(error).message);
+    } finally {
+      exporting.value = false;
+    }
+  };
+
+  const loadAlerts = async () => {
+    loadingAlerts.value = true;
+    try {
+      const res = await auditService.getIdentitySecurityAlerts(0, 20);
+      alerts.value = res.data || [];
+    } catch (error) {
+      console.error(handleApiError(error).message);
+    } finally {
+      loadingAlerts.value = false;
+    }
+  };
+
+  const toggleAlerts = () => {
+    showAlerts.value = !showAlerts.value;
+    if (showAlerts.value && alerts.value.length === 0) {
+      loadAlerts();
     }
   };
 

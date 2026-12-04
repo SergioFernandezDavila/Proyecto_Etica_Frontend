@@ -9,7 +9,9 @@
           {{ t('audit.subtitle') }}
         </p>
       </div>
-      <fwb-badge type="indigo">{{ t('common.adminMode') }}</fwb-badge>
+      <fwb-badge :type="isSecurityOnly ? 'purple' : 'indigo'">
+        {{ isSecurityOnly ? 'Modo Seguridad' : t('common.adminMode') }}
+      </fwb-badge>
     </div>
 
     <div class="app-card">
@@ -32,10 +34,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { FwbTabs, FwbTab, FwbBadge } from 'flowbite-vue';
+import { useAuthStore } from '@/modules/auth';
 import IdentityAuditTab from '@/components/audit/IdentityAuditTab.vue';
 import PropertyAuditTab from '@/components/audit/PropertyAuditTab.vue';
 import ProfileAuditTab from '@/components/audit/ProfileAuditTab.vue';
@@ -43,7 +46,15 @@ import AccessControlAuditTab from '@/components/audit/AccessControlAuditTab.vue'
 
 const { t } = useI18n();
 const route = useRoute();
+const authStore = useAuthStore();
 const activeTab = ref('identity');
+
+const isSecurityOnly = computed(() => {
+  const roles = (authStore.user?.roles || []) as string[];
+  const isAdmin = roles.includes('ADMIN') || authStore.user?.userType === 'ADMIN';
+  const isSecurity = roles.includes('SEGURIDAD') || authStore.user?.userType === 'SEGURIDAD';
+  return isSecurity && !isAdmin;
+});
 
 onMounted(() => {
   if (route.query.tab && typeof route.query.tab === 'string') {
