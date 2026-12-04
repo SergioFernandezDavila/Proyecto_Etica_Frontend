@@ -23,37 +23,6 @@ export interface IdentityAuditLog extends BaseAuditLog {
   performedByName?: string;
   ipAddress?: string;
   status?: string; // "SUCCESS" | "FAILURE"
-  sequenceNumber?: number;
-  previousHash?: string;
-  hash?: string;
-}
-
-export interface AuditIntegrityIssue {
-  auditLogId: string;
-  sequenceNumber?: number;
-  reason: string;
-}
-
-export interface AuditIntegrityResponse {
-  valid: boolean;
-  totalRecords: number;
-  verifiedRecords: number;
-  issues: AuditIntegrityIssue[];
-  verifiedAt: string;
-  message: string;
-}
-
-export interface SecurityAlert {
-  id: string;
-  alertType: string;
-  severity: string;
-  message: string;
-  action?: string;
-  performedBy?: string;
-  ipAddress?: string;
-  auditLogId?: string;
-  createdAt: string;
-  dispatched: boolean;
 }
 
 export interface PropertyAuditLog extends BaseAuditLog {
@@ -95,35 +64,6 @@ export const auditService = {
   }): Promise<ApiResponse<IdentityAuditLog[]>> {
     const response = await api.get<ApiResponse<IdentityAuditLog[]>>('/users/audit', {
       params: filters,
-    });
-    return response.data;
-  },
-
-  async verifyIdentityAuditIntegrity(): Promise<ApiResponse<AuditIntegrityResponse>> {
-    const response = await api.get<ApiResponse<AuditIntegrityResponse>>('/users/audit/verify');
-    return response.data;
-  },
-
-  async exportIdentityAuditCsv(filters: {
-    userId?: string;
-    action?: string;
-    status?: string;
-    from?: string;
-    to?: string;
-  }): Promise<Blob> {
-    const response = await api.get('/users/audit/export', {
-      params: filters,
-      responseType: 'blob',
-    });
-    return response.data as Blob;
-  },
-
-  async getIdentitySecurityAlerts(
-    page = 0,
-    pageSize = 20
-  ): Promise<ApiResponse<SecurityAlert[]>> {
-    const response = await api.get<ApiResponse<SecurityAlert[]>>('/users/audit/alerts', {
-      params: { page, pageSize },
     });
     return response.data;
   },

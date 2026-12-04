@@ -70,7 +70,7 @@ const routes = [
         path: 'admin/inventory-report',
         name: 'InventoryReport',
         component: InventoryReportView,
-        meta: { roles: ['ADMIN', 'SEGURIDAD'], permission: { resource: 'reports', action: 'read' } },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: 'admin/vehicles',
@@ -156,7 +156,7 @@ const routes = [
         component: () => import('@/views/AuditView.vue'),
         meta: {
           requiresAuth: true,
-          roles: ['ADMIN', 'SEGURIDAD'],
+          role: 'ADMIN',
           permission: { resource: 'audit', action: 'read' },
         },
       },
@@ -176,13 +176,13 @@ const routes = [
         path: 'reports/agent-ranking',
         name: 'AgentRanking',
         component: () => import('@/views/AgentRankingView.vue'),
-        meta: { roles: ['ADMIN', 'SEGURIDAD'], permission: { resource: 'reports', action: 'read' } },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: 'reports/property-visits',
         name: 'PropertyVisitReport',
         component: () => import('@/views/PropertyVisitReportView.vue'),
-        meta: { roles: ['ADMIN', 'SEGURIDAD'], permission: { resource: 'reports', action: 'read' } },
+        meta: { role: 'ADMIN', permission: { resource: 'reports', action: 'read' } },
       },
       {
         path: '/reassignments/sent',
@@ -249,7 +249,6 @@ router.beforeEach(async (to, _from, next) => {
       return (
         roles.includes(targetRole) ||
         userType === 'ADMIN' ||
-        (targetRole === 'SEGURIDAD' && userType === 'SEGURIDAD') ||
         (targetRole === 'AGENT' && userType === 'EMPLOYEE') ||
         (targetRole === 'CLIENT' && userType === 'INTERESTED_CLIENT') ||
         (targetRole === 'OWNER' && userType === 'OWNER')

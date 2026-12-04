@@ -21,7 +21,7 @@ export const baseUserSchema = z.object({
     .email(i18n.global.t('validation.emailInvalid')),
   phone: z.string().min(1, i18n.global.t('validation.phoneRequired')),
   birthDate: z.string().min(1, i18n.global.t('validation.birthDateRequired')),
-  userType: z.enum(['ADMIN', 'EMPLOYEE', 'SEGURIDAD', 'OWNER', 'INTERESTED_CLIENT']),
+  userType: z.enum(['ADMIN', 'EMPLOYEE', 'OWNER', 'INTERESTED_CLIENT']),
   preferredZones: z.array(z.string()).optional(),
   minRooms: z.number().nullable().optional(),
   maxRooms: z.number().nullable().optional(),

@@ -1,5 +1,4 @@
 import { ref, computed } from 'vue';
-import { useAuthStore } from '@/modules/auth';
 import {
   accessControlService,
   type RoleMatrixData,
@@ -387,7 +386,6 @@ export function useRoleMatrix() {
       }
       originalState.value = JSON.stringify(matrixData.value);
       isDirty.value = false;
-      await useAuthStore().loadPermissions();
       showToast('¡Matriz de roles y permisos guardada exitosamente!', 'success');
     } catch (error) {
       console.error('Error saving matrix:', error);

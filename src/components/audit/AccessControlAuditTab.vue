@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <!-- Filter Card -->
     <div class="app-card p-4">
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <!-- Role Code Filter -->
         <div class="flex flex-col">
           <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
@@ -17,7 +17,7 @@
             <input
               v-model="filters.roleCode"
               type="text"
-              placeholder="Ej. ADMIN, SEGURIDAD..."
+              placeholder="Ej. ADMIN, AGENT..."
               class="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block pl-9 p-2.5 uppercase"
               @keyup.enter="resetAndLoad"
             />
@@ -38,21 +38,6 @@
             <option value="ROLE_UPDATE">ROLE_UPDATE (Actualización de Rol)</option>
             <option value="ROLE_DELETE">ROLE_DELETE (Eliminación de Rol)</option>
             <option value="ROLE_MATRIX_UPDATE">ROLE_MATRIX_UPDATE (Actualización de Matriz)</option>
-          </select>
-        </div>
-
-        <!-- Status Selector -->
-        <div class="flex flex-col">
-          <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-            Estado
-          </label>
-          <select
-            v-model="filters.status"
-            class="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
-          >
-            <option value="">Todos los Estados</option>
-            <option value="SUCCESS">SUCCESS (Exitoso)</option>
-            <option value="FAILURE">FAILURE (Fallido)</option>
           </select>
         </div>
 
@@ -82,121 +67,14 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
-        <div class="flex gap-3">
-          <fwb-button @click="resetAndLoad" gradient="blue" size="sm">
-            <div class="flex items-center gap-2">
-              <IconLucideSearch class="w-4 h-4" />
-              <span>Filtrar</span>
-            </div>
-          </fwb-button>
-          <fwb-button @click="clearFilters" color="alternative" size="sm">Limpiar filtros</fwb-button>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <fwb-button
-            @click="handleVerifyIntegrity"
-            :disabled="verifying"
-            color="purple"
-            size="sm"
-          >
-            <div class="flex items-center gap-1.5">
-              <IconLucideShieldCheck class="w-4 h-4" />
-              <span>{{ verifying ? 'Verificando...' : 'Verificar Integridad HMAC' }}</span>
-            </div>
-          </fwb-button>
-
-          <fwb-button
-            @click="handleExportCsv"
-            :disabled="exporting"
-            color="green"
-            size="sm"
-          >
-            <div class="flex items-center gap-1.5">
-              <IconLucideDownload class="w-4 h-4" />
-              <span>{{ exporting ? 'Exportando...' : 'Exportar CSV' }}</span>
-            </div>
-          </fwb-button>
-
-          <fwb-button @click="toggleAlerts" color="alternative" size="sm">
-            <div class="flex items-center gap-1.5">
-              <IconLucideAlertTriangle class="w-4 h-4 text-amber-500" />
-              <span>{{ showAlerts ? 'Ocultar Alertas' : 'Alertas de Seguridad' }}</span>
-            </div>
-          </fwb-button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Integrity Verification Result Banner -->
-    <div
-      v-if="integrityResult"
-      class="p-4 rounded-xl border flex flex-col gap-2"
-      :class="
-        integrityResult.valid
-          ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-300'
-          : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-300'
-      "
-    >
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 font-semibold text-sm">
-          <IconLucideCheckCircle v-if="integrityResult.valid" class="w-5 h-5" />
-          <IconLucideAlertTriangle v-else class="w-5 h-5" />
-          <span>{{ integrityResult.message }}</span>
-        </div>
-        <button @click="integrityResult = null" class="text-xs underline cursor-pointer">
-          Cerrar
-        </button>
-      </div>
-      <p class="text-xs opacity-80">
-        Verificados {{ integrityResult.verifiedRecords }} de {{ integrityResult.totalRecords }}
-        registros ({{ formatDateTime(integrityResult.verifiedAt) }}).
-      </p>
-      <ul v-if="integrityResult.issues?.length" class="text-xs list-disc pl-5 space-y-1 mt-1">
-        <li v-for="issue in integrityResult.issues" :key="issue.auditLogId">
-          #{{ issue.sequenceNumber ?? '?' }} ({{ issue.auditLogId }}): {{ issue.reason }}
-        </li>
-      </ul>
-    </div>
-
-    <!-- Security Alerts Panel -->
-    <div v-if="showAlerts" class="app-card p-4 space-y-3 border border-amber-200 dark:border-amber-800">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold flex items-center gap-2 text-amber-700 dark:text-amber-300">
-          <IconLucideAlertTriangle class="w-4 h-4" />
-          Alertas de Seguridad Recientes
-        </h3>
-        <button @click="loadAlerts" class="text-xs text-blue-600 hover:underline cursor-pointer">
-          Actualizar
-        </button>
-      </div>
-      <div v-if="loadingAlerts" class="text-xs text-gray-500">Cargando alertas...</div>
-      <div v-else-if="alerts.length === 0" class="text-xs text-gray-500">
-        No se registraron alertas de seguridad en control de acceso.
-      </div>
-      <div v-else class="space-y-2 max-h-64 overflow-y-auto">
-        <div
-          v-for="alert in alerts"
-          :key="alert.id"
-          class="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 flex flex-col gap-1"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span
-              class="px-2 py-0.5 rounded text-[10px] font-black uppercase"
-              :class="
-                alert.severity === 'CRITICAL'
-                  ? 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'
-                  : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-              "
-            >
-              {{ alert.severity }} · {{ alert.alertType }}
-            </span>
-            <span class="text-[11px] font-mono text-gray-400">
-              {{ formatDateTime(alert.createdAt) }}
-            </span>
+      <div class="flex gap-3 mt-4">
+        <fwb-button @click="resetAndLoad" gradient="blue" size="sm">
+          <div class="flex items-center gap-2">
+            <IconLucideSearch class="w-4 h-4" />
+            <span>Filtrar</span>
           </div>
-          <p class="text-xs text-gray-700 dark:text-gray-300">{{ alert.message }}</p>
-        </div>
+        </fwb-button>
+        <fwb-button @click="clearFilters" color="alternative" size="sm">Limpiar filtros</fwb-button>
       </div>
     </div>
 
@@ -216,7 +94,6 @@
         <fwb-table-head>
           <fwb-table-head-cell class="w-44">Fecha y Hora</fwb-table-head-cell>
           <fwb-table-head-cell>Acción</fwb-table-head-cell>
-          <fwb-table-head-cell>Estado</fwb-table-head-cell>
           <fwb-table-head-cell>Rol Afectado</fwb-table-head-cell>
           <fwb-table-head-cell>Responsable</fwb-table-head-cell>
           <fwb-table-head-cell>IP Cliente</fwb-table-head-cell>
@@ -241,20 +118,6 @@
                 class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tighter shadow-xs"
               >
                 {{ getActionLabel(log.action) }}
-              </span>
-            </fwb-table-cell>
-
-            <!-- Status Badge -->
-            <fwb-table-cell>
-              <span
-                :class="
-                  log.status === 'FAILURE'
-                    ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                    : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                "
-                class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
-              >
-                {{ log.status || 'SUCCESS' }}
               </span>
             </fwb-table-cell>
 
@@ -426,43 +289,12 @@
             <!-- Action Code -->
             <div class="space-y-1">
               <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                Código de Operación y Estado
+                Código de Operación
               </span>
-              <div class="flex items-center gap-2 mt-1">
-                <p class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">
-                  {{ selectedLog.action }}
-                </p>
-                <span
-                  :class="
-                    selectedLog.status === 'FAILURE'
-                      ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                      : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                  "
-                  class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase"
-                >
-                  {{ selectedLog.status || 'SUCCESS' }}
-                </span>
-              </div>
+              <p class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 mt-1">
+                {{ selectedLog.action }}
+              </p>
             </div>
-          </div>
-
-          <!-- HMAC-SHA256 Integrity Metadata -->
-          <div
-            v-if="selectedLog.hash || selectedLog.sequenceNumber"
-            class="app-card p-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50/40 dark:bg-gray-800/40 space-y-1.5 text-[11px] font-mono"
-          >
-            <div class="text-[10px] font-sans font-black text-gray-400 uppercase tracking-widest">
-              Integridad Criptográfica (HMAC-SHA256)
-            </div>
-            <p class="text-gray-600 dark:text-gray-300">
-              Secuencia: #{{ selectedLog.sequenceNumber ?? '--' }}
-            </p>
-            <p class="text-gray-500 dark:text-gray-400 break-all">
-              Hash Previo: {{ selectedLog.previousHash || '--' }}
-            </p>
-            <p class="text-blue-600 dark:text-blue-400 break-all">
-              Hash Actual: {{ selectedLog.hash || '--' }}
-            </p>
           </div>
 
           <!-- Description / Details -->
@@ -498,8 +330,6 @@
     accessControlService,
     type AccessControlAuditLog,
     type AccessControlAuditFilters,
-    type AuditIntegrityResponse,
-    type SecurityAlert,
   } from '@/services/accessControlService';
   import Pagination from '@/components/ui/Pagination.vue';
   import { formatDateTime } from '@/utils/dateTime';
@@ -517,19 +347,10 @@
   import IconLucideEye from '~icons/lucide/eye';
   import IconLucideShield from '~icons/lucide/shield';
   import IconLucideShieldCheck from '~icons/lucide/shield-check';
-  import IconLucideDownload from '~icons/lucide/download';
-  import IconLucideAlertTriangle from '~icons/lucide/alert-triangle';
-  import IconLucideCheckCircle from '~icons/lucide/check-circle';
   import { handleApiError } from '@/api/errorHandler';
 
   const logs = ref<AccessControlAuditLog[]>([]);
   const loading = ref(false);
-  const verifying = ref(false);
-  const exporting = ref(false);
-  const integrityResult = ref<AuditIntegrityResponse | null>(null);
-  const showAlerts = ref(false);
-  const loadingAlerts = ref(false);
-  const alerts = ref<SecurityAlert[]>([]);
   const selectedLog = ref<AccessControlAuditLog | null>(null);
   const currentPage = ref(0);
   const pageSize = ref(10);
@@ -539,7 +360,6 @@
   const filters = ref({
     roleCode: '',
     action: '',
-    status: '',
     from: '',
     to: '',
   });
@@ -574,34 +394,28 @@
     }
   };
 
-  const buildFilterParams = (withPagination = true): AccessControlAuditFilters => {
-    const queryFilters: AccessControlAuditFilters = {};
-    if (withPagination) {
-      queryFilters.page = currentPage.value;
-      queryFilters.pageSize = pageSize.value;
-    }
-    if (filters.value.roleCode.trim()) {
-      queryFilters.roleCode = filters.value.roleCode.trim().toUpperCase();
-    }
-    if (filters.value.action) {
-      queryFilters.action = filters.value.action;
-    }
-    if (filters.value.status) {
-      queryFilters.status = filters.value.status;
-    }
-    if (filters.value.from) {
-      queryFilters.from = new Date(filters.value.from + 'T00:00:00Z').toISOString();
-    }
-    if (filters.value.to) {
-      queryFilters.to = new Date(filters.value.to + 'T23:59:59Z').toISOString();
-    }
-    return queryFilters;
-  };
-
   const fetchLogs = async () => {
     loading.value = true;
     try {
-      const res = await accessControlService.getAuditLogs(buildFilterParams(true));
+      const queryFilters: AccessControlAuditFilters = {
+        page: currentPage.value,
+        pageSize: pageSize.value,
+      };
+
+      if (filters.value.roleCode.trim()) {
+        queryFilters.roleCode = filters.value.roleCode.trim().toUpperCase();
+      }
+      if (filters.value.action) {
+        queryFilters.action = filters.value.action;
+      }
+      if (filters.value.from) {
+        queryFilters.from = new Date(filters.value.from + 'T00:00:00Z').toISOString();
+      }
+      if (filters.value.to) {
+        queryFilters.to = new Date(filters.value.to + 'T23:59:59Z').toISOString();
+      }
+
+      const res = await accessControlService.getAuditLogs(queryFilters);
       if (res.data) {
         logs.value = res.data;
       } else {
@@ -619,56 +433,6 @@
     }
   };
 
-  const handleVerifyIntegrity = async () => {
-    verifying.value = true;
-    try {
-      const res = await accessControlService.verifyAuditIntegrity();
-      integrityResult.value = res.data;
-    } catch (error) {
-      handleApiError(error);
-    } finally {
-      verifying.value = false;
-    }
-  };
-
-  const handleExportCsv = async () => {
-    exporting.value = true;
-    try {
-      const blob = await accessControlService.exportAuditCsv(buildFilterParams(false));
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'access-control-audit-logs.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      handleApiError(error);
-    } finally {
-      exporting.value = false;
-    }
-  };
-
-  const loadAlerts = async () => {
-    loadingAlerts.value = true;
-    try {
-      const res = await accessControlService.getSecurityAlerts(0, 20);
-      alerts.value = res.data || [];
-    } catch (error) {
-      handleApiError(error);
-    } finally {
-      loadingAlerts.value = false;
-    }
-  };
-
-  const toggleAlerts = () => {
-    showAlerts.value = !showAlerts.value;
-    if (showAlerts.value && alerts.value.length === 0) {
-      loadAlerts();
-    }
-  };
-
   const resetAndLoad = () => {
     currentPage.value = 0;
     fetchLogs();
@@ -678,7 +442,6 @@
     filters.value = {
       roleCode: '',
       action: '',
-      status: '',
       from: '',
       to: '',
     };
