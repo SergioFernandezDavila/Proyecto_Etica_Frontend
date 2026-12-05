@@ -698,6 +698,11 @@
   };
 
   const handleReactivate = async (user: UserRecord) => {
+    if (
+      !confirm(`¿Está seguro de reactivar la cuenta de ${user.fullName || user.email}?`)
+    ) {
+      return;
+    }
     try {
       await reactivate(user.id as string);
       showToast(t('users.view.userUpdated'));
@@ -742,6 +747,13 @@
   };
 
   const handleUnblock = async (user: UserRecord) => {
+    if (
+      !confirm(
+        `¿Está seguro de desbloquear la cuenta de ${user.fullName || user.email}? Se restablecerán sus intentos fallidos.`
+      )
+    ) {
+      return;
+    }
     try {
       await unblock(user.id as string);
       showToast(`Usuario ${user.fullName || user.email} desbloqueado exitosamente`);
