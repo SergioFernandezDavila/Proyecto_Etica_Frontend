@@ -798,6 +798,13 @@
 
   const confirmAssignRoles = async () => {
     if (!userToAssignRoles.value || selectedUserRoleIds.value.length === 0) return;
+    if (
+      !confirm(
+        `¿Confirma cambiar los roles de ${userToAssignRoles.value.fullName || userToAssignRoles.value.email}? Esto modifica sus permisos de acceso.`
+      )
+    ) {
+      return;
+    }
     assigningRoles.value = true;
     try {
       await assignRoles(userToAssignRoles.value.id, selectedUserRoleIds.value);

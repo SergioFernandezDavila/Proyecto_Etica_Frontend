@@ -147,6 +147,10 @@
       return;
     }
 
+    if (!confirm(`¿Confirma guardar los cambios del rol "${name}"?`)) {
+      return;
+    }
+
     updatingRole.value = true;
     try {
       await accessControlService.updateRole(editRoleForm.value.id, {
