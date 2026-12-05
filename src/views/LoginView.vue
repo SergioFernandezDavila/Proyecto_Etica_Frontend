@@ -91,6 +91,7 @@
             :validation-status="errors.newPassword ? 'error' : undefined"
             :validation-message="errors.newPassword"
           />
+          <password-requirements :password="newPassword ?? ''" />
           <fwb-input
             v-model="confirmPassword"
             :label="t('auth.confirmPassword')"
@@ -102,7 +103,18 @@
             <fwb-button color="alternative" @click="handleCancelChange">
               {{ t('auth.cancel') }}
             </fwb-button>
-            <fwb-button type="submit" gradient="blue">{{ t('auth.changePassword') }}</fwb-button>
+            <span
+              class="inline-flex"
+              :title="
+                newPasswordMeetsRequirements
+                  ? undefined
+                  : 'Primero cumple con los requisitos de la nueva contraseña.'
+              "
+            >
+              <fwb-button type="submit" gradient="blue" :disabled="!newPasswordMeetsRequirements">
+                {{ t('auth.changePassword') }}
+              </fwb-button>
+            </span>
           </div>
         </form>
       </template>
@@ -111,15 +123,20 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted } from 'vue';
+  import { ref, computed, onMounted } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
   import { useForm } from 'vee-validate';
   import { toTypedSchema } from '@vee-validate/zod';
   import { useAuthStore, type UserClaims, authService } from '@/modules/auth';
   import LoginForm from '@/components/auth/LoginForm.vue';
+  import PasswordRequirements from '@/components/auth/PasswordRequirements.vue';
   import ThemeToggle from '@/components/ThemeToggle.vue';
   import IconLucideShieldCheck from '~icons/lucide/shield-check';
-  import { loginSchema, changePasswordSchema } from '@/modules/auth/schemas/authSchema';
+  import {
+    loginSchema,
+    changePasswordSchema,
+    newPasswordSchema,
+  } from '@/modules/auth/schemas/authSchema';
   import { FwbModal, FwbInput, FwbButton } from 'flowbite-vue';
   import type { LoginFormValues } from '@/modules/auth/schemas/authSchema';
   import { useI18n } from 'vue-i18n';
@@ -164,6 +181,9 @@
   const [currentPassword] = defineField('currentPassword');
   const [newPassword] = defineField('newPassword');
   const [confirmPassword] = defineField('confirmPassword');
+  const newPasswordMeetsRequirements = computed(
+    () => newPasswordSchema.safeParse(newPassword.value).success
+  );
 
   const handleLogin = async (payload: {
     email: string;

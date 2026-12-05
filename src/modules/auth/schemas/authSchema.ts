@@ -16,19 +16,21 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
+export const newPasswordSchema = z
+  .string()
+  .min(12, 'La contraseña debe tener al menos 12 caracteres')
+  .regex(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()-_=+[\]{}|;:,.<>?])/,
+    'La contraseña debe contener al menos una mayúscula, una minúscula, un número y un carácter especial'
+  );
+
 /**
  * Change password validation schema
  */
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, t('validation.currentPasswordRequired')),
-    newPassword: z
-      .string()
-      .min(12, 'La contraseña debe tener al menos 12 caracteres')
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()-_=+[\]{}|;:,.<>?])/,
-        'La contraseña debe contener al menos una mayúscula, una minúscula, un número y un carácter especial'
-      ),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string().min(1, t('validation.confirmPasswordRequired')),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

@@ -289,6 +289,7 @@
               class="app-input w-full"
               autocomplete="new-password"
             />
+            <password-requirements :password="pwForm.newPassword" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -308,8 +309,8 @@
       </template>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <fwb-button @click="closePasswordModal" color="alternative">Cancelar</fwb-button>
-          <fwb-button @click="handleChangePassword" :disabled="actionLoading" gradient="blue">
+          <fwb-button type="button" @click="closePasswordModal" color="alternative">Cancelar</fwb-button>
+          <fwb-button type="button" @click="handleChangePassword" :disabled="actionLoading" gradient="blue">
             {{ actionLoading ? 'Guardando...' : 'Actualizar Contraseña' }}
           </fwb-button>
         </div>
@@ -476,6 +477,7 @@
   import { useAuthStore } from '@/modules/auth';
   import { authService, type PasswordStatusResponse } from '@/modules/auth/services';
   import { changePasswordSchema } from '@/modules/auth/schemas/authSchema';
+  import PasswordRequirements from '@/components/auth/PasswordRequirements.vue';
   import { userService } from '@/services/userService';
   import type { User } from '@/types/user';
   import { FwbModal, FwbButton } from 'flowbite-vue';
@@ -501,6 +503,10 @@
   const loading = ref(false);
   const actionLoading = ref(false);
   const statusMessage = ref<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const showMessage = (type: 'success' | 'error', text: string) => {
+    statusMessage.value = { type, text };
+  };
 
   // Change Password Modal State
   const showPasswordModal = ref(false);
@@ -658,9 +664,21 @@
   };
 
   const handleChangePassword = async () => {
+    pwError.value = '';
+
+    if (!pwForm.value.currentPassword) {
+      pwError.value = 'La contraseña actual es requerida.';
+      return;
+    }
+
     const parsed = changePasswordSchema.safeParse(pwForm.value);
     if (!parsed.success) {
-      pwError.value = parsed.error.issues[0]?.message || 'Contraseña inválida';
+      pwError.value = parsed.error.issues[0]?.message || 'Revisa los requisitos de la contraseña.';
+      return;
+    }
+
+    if (pwForm.value.newPassword !== pwForm.value.confirmPassword) {
+      pwError.value = 'Las contraseñas no coinciden.';
       return;
     }
 
@@ -670,7 +688,6 @@
       return;
     }
 
-    pwError.value = '';
     try {
       actionLoading.value = true;
       await authService.changePassword({
@@ -687,14 +704,5 @@
     } finally {
       actionLoading.value = false;
     }
-  };
-
-  const showMessage = (type: 'success' | 'error', text: string) => {
-    statusMessage.value = { type, text };
-    setTimeout(() => {
-      if (statusMessage.value?.text === text) {
-        statusMessage.value = null;
-      }
-    }, 6000);
   };
 </script>
