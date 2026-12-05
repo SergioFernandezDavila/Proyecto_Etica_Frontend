@@ -21,7 +21,6 @@
       </fwb-button>
     </div>
 
-    <!-- Inventory metrics indicator -->
     <InventoryMetricsCard />
 
     <div
@@ -143,7 +142,6 @@
             <IconLucidePencil class="w-4 h-4" />
           </button>
 
-          <!-- Retirement button (FROM INCOMING) -->
           <button
             v-if="
               authStore.can('properties', 'delete') &&
@@ -177,7 +175,6 @@
         </template>
 
         <template #actions-bottom="{ property, statusHelpers }">
-          <!-- Reincorporate button (YOUR FEATURE) -->
           <fwb-button
             v-if="statusHelpers.isMinimalInfo.value && isAdmin"
             size="sm"
@@ -283,7 +280,6 @@
       @success="handleClosureSuccess"
     />
 
-    <!-- Retirement Modal (FROM INCOMING - reason tracking) -->
     <RetirementModal
       :show="showRetirementModal"
       :property-id="propertyToRetire?.id || ''"
@@ -292,7 +288,6 @@
       @success="handleRetirementSuccess"
     />
 
-    <!-- Confirm Modal for Reincorporate (YOUR FEATURE) -->
     <ConfirmModal
       :show="showReincorporateConfirm"
       :title="t('propertyDetails.reincorporateConfirmTitle')"
@@ -302,7 +297,6 @@
       @close="showReincorporateConfirm = false"
     />
 
-    <!-- Global Toast -->
     <AppToast
       :show="toast.show"
       :message="toast.message"
@@ -376,7 +370,6 @@ const filterOpType = ref('');
 const filterStatus = ref('');
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-// UI States
 const toast = reactive({
   show: false,
   message: '',
@@ -624,7 +617,6 @@ const handleLocalLocationUpdate = (updatedProp: Property) => {
 onMounted(async () => {
   await load();
 
-  // Check if we arrived here to clone a property
   const state = window.history.state;
   if (state && state.cloneProperty) {
     const sourceData = state.cloneProperty;

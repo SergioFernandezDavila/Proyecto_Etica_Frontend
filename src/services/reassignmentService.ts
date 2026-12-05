@@ -43,7 +43,6 @@ const reassignmentService = {
     const response = await api.get('/persons', {
       params: { type: 'EMPLOYEE', page: 0, pageSize: 100 },
     });
-    // Mapping from Person profile to AvailableAgent
     interface RawPerson {
       authUserId?: string;
       id?: string;

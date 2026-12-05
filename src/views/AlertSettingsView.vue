@@ -1,4 +1,3 @@
-<!-- frontend/src/views/AlertSettingsView.vue -->
 <template>
     <div class="app-page p-6 space-y-6">
         <div>
@@ -12,7 +11,6 @@
             </div>
 
             <div v-else class="space-y-6">
-                <!-- Resumen diario -->
                 <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
                     <div>
                         <h3 class="font-bold text-primary">Resumen diario de visitas</h3>
@@ -21,7 +19,6 @@
                     <fwb-toggle v-model="form.enableDailySummary" />
                 </div>
 
-                <!-- Recordatorios individuales -->
                 <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
                     <div>
                         <h3 class="font-bold text-primary">Recordatorios por visita</h3>
@@ -30,7 +27,6 @@
                     <fwb-toggle v-model="form.enableIndividualReminders" />
                 </div>
 
-                <!-- Anticipación -->
                 <div v-if="form.enableIndividualReminders" class="space-y-2">
                     <label class="block text-sm font-medium text-primary">
                         Tiempo de anticipación (minutos)
@@ -42,7 +38,6 @@
                     </select>
                 </div>
 
-                <!-- Canal de notificación -->
                 <div class="space-y-3">
                     <label class="block text-sm font-medium text-primary">
                         Canal de notificación

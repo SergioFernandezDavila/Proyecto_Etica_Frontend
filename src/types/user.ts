@@ -18,7 +18,7 @@ export type User = {
   preferredContactMethod?: string;
   budget?: string;
   assignedAgentId?: string;
-  preferredZones?: string[]; // Cambiado de string a string[]
+  preferredZones?: string[];
   minRooms?: number;
   maxRooms?: number;
   maxPrice?: number;
@@ -38,7 +38,7 @@ export type UserFormPayload = {
   hireDate?: string;
   taxId?: string;
   preferredContactMethod?: string;
-  preferredZones?: string[]; // Plural y Array
+  preferredZones?: string[];
   minRooms?: number | null;
   maxRooms?: number | null;
   maxPrice?: number | null;

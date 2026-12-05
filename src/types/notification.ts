@@ -7,16 +7,16 @@ export type InteractionType =
 
 export interface InAppNotification {
   id: string;
-  type: string; // ej. "VISIT_PROPIEDAD_MOD"
+  type: string;
   interactionType: InteractionType;
   involvedUserIds?: string[];
   subject: string;
   content: string;
   readStatus: boolean;
-  deliveredAt: string; // ISO timestamp
+  deliveredAt: string;
   readAt: string | null;
   details?: Record<string, unknown>;
-  createdAt: string; // ISO timestamp
+  createdAt: string;
 }
 
 export interface NotificationsState {

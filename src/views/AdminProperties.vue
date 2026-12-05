@@ -99,7 +99,6 @@
         </div>
       </div>
 
-      <!-- Advanced Filters Row -->
       <div
         class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end mt-4 pt-4 border-t border-gray-100 dark:border-gray-700"
       >
@@ -217,7 +216,6 @@
         </template>
 
         <template #actions-bottom="{ property, statusHelpers }">
-          <!-- Reincorporate for terminal states (YOUR FEATURE) -->
           <fwb-button
             v-if="statusHelpers.isMinimalInfo.value"
             size="sm"
@@ -231,7 +229,6 @@
             </div>
           </fwb-button>
 
-          <!-- Standard Actions -->
           <template v-else>
             <fwb-button
               size="sm"
@@ -295,7 +292,6 @@
       @change="load"
     />
 
-    <!-- Modales -->
     <property-details-modal
       v-if="showDetailsModal"
       :show="showDetailsModal"
@@ -431,7 +427,6 @@
       @success="handleClosureSuccess"
     />
 
-    <!-- Retirement Modal (FROM INCOMING - reason tracking) -->
     <RetirementModal
       :show="showRetirementModal"
       :property-id="propertyToRetire?.id || ''"
@@ -440,7 +435,6 @@
       @success="handleRetirementSuccess"
     />
 
-    <!-- Confirm Modal for Reincorporate (YOUR FEATURE) -->
     <ConfirmModal
       :show="showReincorporateConfirm"
       :title="t('propertyDetails.reincorporateConfirmTitle')"

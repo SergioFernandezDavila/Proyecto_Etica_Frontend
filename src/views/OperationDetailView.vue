@@ -1,7 +1,6 @@
 <template>
   <div class="app-page">
     <div class="max-w-5xl mx-auto px-4 py-5">
-      <!-- Back button and Actions -->
       <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
         <FwbButton
           tag="router-link"
@@ -18,19 +17,6 @@
 
         <div v-if="operation" class="flex gap-2 flex-wrap">
           <template v-if="canManage && operation.status !== 'CANCELLED'">
-            <!-- Change Status -->
-            <!-- <FwbButton
-              color="light"
-              size="xs"
-              class="px-2.5! py-1! text-xs font-bold uppercase tracking-tight dark:bg-gray-700 dark:border-gray-600"
-              @click="openStatusModal"
-              :disabled="cancelling || updatingStatus"
-            >
-              <template #prefix>
-                <IconLucideRefreshCw class="w-3 h-3" />
-              </template>
-              {{ t('operations.changeOperationStatus') }}
-            </FwbButton> -->
 
             <FwbButton
               color="red"
@@ -70,12 +56,10 @@
         </div>
       </div>
 
-      <!-- Loading -->
       <div v-if="loadingOperation" class="flex justify-center py-12">
         <fwb-spinner size="8" />
       </div>
 
-      <!-- Error -->
       <FwbAlert
         v-else-if="operationError"
         type="danger"
@@ -85,9 +69,7 @@
         {{ operationError }}
       </FwbAlert>
 
-      <!-- Main content -->
       <template v-else-if="operation">
-        <!-- Header card -->
         <div class="app-card p-4 mb-4">
           <div class="flex flex-wrap items-center gap-2 mb-2">
             <FwbBadge type="default" size="xs">{{
@@ -112,9 +94,7 @@
           </div>
         </div>
 
-        <!-- Details + Price row -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <!-- Details card -->
           <div class="md:col-span-2 app-card p-4">
             <h3
               class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-1"
@@ -155,7 +135,6 @@
             </div>
           </div>
 
-          <!-- Price card -->
           <div class="app-card p-4 flex flex-col justify-center text-center">
             <p
               class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wide"
@@ -171,9 +150,7 @@
           </div>
         </div>
 
-        <!-- Property Info & Documents row -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <!-- Property Basic Info & Images -->
           <div class="app-card p-4">
             <h3
               class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-1"
@@ -205,7 +182,6 @@
               </span>
             </div>
 
-            <!-- Property Images Gallery -->
             <div class="mt-4">
               <ImageGallery
                 v-if="propertyData?.id"
@@ -215,7 +191,6 @@
             </div>
           </div>
 
-          <!-- Property Documents -->
           <div class="app-card p-4">
             <h3
               class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-1"
@@ -274,7 +249,6 @@
           </div>
         </div>
 
-        <!-- Notes -->
         <div v-if="operation.notes" class="app-card p-4 mb-4">
           <div class="flex gap-2">
             <IconLucideFileText class="w-4 h-4 text-gray-400 mt-0.5" />
@@ -291,7 +265,6 @@
           </div>
         </div>
 
-        <!-- Receipts -->
         <OperationReceiptsSection
           :operation-id="operationId"
           :can-delete="canManage"
@@ -360,8 +333,6 @@
       </template>
     </FwbModal>
 
-    <!-- Confirm Cancel Modal -->
-    <!-- Change Status Modal -->
     <FwbModal v-if="showStatusModal" @close="showStatusModal = false">
       <template #header>
         <div class="flex items-center gap-2">
@@ -431,7 +402,6 @@
       @confirm="handleCancelExecution"
     />
 
-    <!-- Global Toast -->
     <AppToast
       :show="toast.show"
       :message="toast.message"
@@ -489,7 +459,6 @@ const operationError = ref<string | null>(null);
 const cancelling = ref(false);
 const updatingStatus = ref(false);
 
-// UI States
 const showConfirmCancel = ref(false);
 const showStatusHistory = ref(false);
 const showStatusModal = ref(false);
@@ -569,11 +538,6 @@ const availableStatuses = computed(() => {
   }));
 });
 
-// const openStatusModal = () => {
-//   selectedStatus.value = null;
-//   showStatusModal.value = true;
-// };
-
 const executeStatusUpdate = async () => {
   if (!selectedStatus.value) return;
   updatingStatus.value = true;
@@ -613,7 +577,6 @@ const handleCancelExecution = async () => {
         ? 'AdminProperties'
         : 'AgentDashboard';
 
-      // Ensure we pass a plain object to state
       const cloneData = propertyData.value
         ? JSON.parse(JSON.stringify(propertyData.value))
         : null;

@@ -50,7 +50,6 @@ const isActive = computed(() => {
   if (props.exact) {
     return route.path === props.to;
   }
-  // Default active check
   return route.path.startsWith(props.to);
 });
 </script>

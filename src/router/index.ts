@@ -235,7 +235,6 @@ router.beforeEach(async (to, _from, next) => {
     return;
   }
 
-  // Esperar a que se carguen los permisos si el usuario está autenticado
   if (authStore.isAuthenticated && !authStore.permissionsLoaded) {
     await authStore.loadPermissions();
   }
@@ -244,7 +243,6 @@ router.beforeEach(async (to, _from, next) => {
     const roles = (authStore.user?.roles as string[]) || [];
     const userType = authStore.user?.userType;
 
-    // Helper to check if user has a specific logical role
     const isOsiUser = roles.includes('OSI');
     const hasRequiredRole = (targetRole: string) => {
       return (
@@ -259,14 +257,12 @@ router.beforeEach(async (to, _from, next) => {
 
     let authorized = false;
 
-    // 1. Tiene el rol lógico requerido (meta.role o meta.roles)
     if (to.meta.roles && Array.isArray(to.meta.roles)) {
       authorized = to.meta.roles.some((r: string) => hasRequiredRole(r));
     } else if (to.meta.role) {
       authorized = hasRequiredRole(to.meta.role as string);
     }
 
-    // 2. O to.meta.permission está definido y authStore.can(perm.resource, perm.action) retorna true
     if (!authorized && to.meta.permission) {
       const perm = to.meta.permission as { resource: string; action: string };
       if (authStore.can(perm.resource, perm.action)) {

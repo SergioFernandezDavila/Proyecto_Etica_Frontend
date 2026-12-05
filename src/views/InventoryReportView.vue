@@ -1,6 +1,5 @@
 <template>
   <div class="p-6 space-y-6">
-    <!-- Header -->
     <div
       class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
     >
@@ -33,9 +32,7 @@
       </div>
     </div>
 
-    <!-- KPI Grid -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Active Properties -->
       <div
         class="bg-white dark:bg-gray-800 p-6 rounded-2xl border-t-4 border-indigo-500 shadow-sm hover:scale-[1.02] hover:shadow-md transition-all duration-300 ease-out flex items-center justify-between"
       >
@@ -54,7 +51,6 @@
         </div>
       </div>
 
-      <!-- Weekly Visits -->
       <div
         class="bg-white dark:bg-gray-800 p-6 rounded-2xl border-t-4 border-emerald-500 shadow-sm hover:scale-[1.02] hover:shadow-md transition-all duration-300 ease-out flex items-center justify-between"
       >
@@ -73,7 +69,6 @@
         </div>
       </div>
 
-      <!-- Active Operations -->
       <div
         class="bg-white dark:bg-gray-800 p-6 rounded-2xl border-t-4 border-violet-500 shadow-sm hover:scale-[1.02] hover:shadow-md transition-all duration-300 ease-out flex items-center justify-between"
       >
@@ -93,7 +88,6 @@
       </div>
     </div>
 
-    <!-- Filters -->
     <div
       class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4 items-end"
     >
@@ -148,7 +142,6 @@
     </div>
 
     <div v-else-if="reportData" class="space-y-6">
-      <!-- Dashboard / Charts -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div
           class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
@@ -180,7 +173,6 @@
         </div>
       </div>
 
-      <!-- Table -->
       <div
         class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden"
       >
@@ -357,7 +349,6 @@ const clearFilters = () => {
 
 onMounted(() => {
   loadReportAndDashboard();
-  // Auto-refresh every 5 minutes (300000 ms)
   refreshInterval = setInterval(loadReportAndDashboard, 300000);
 });
 
@@ -382,7 +373,7 @@ const chartDataStatus = computed(() => {
     datasets: [
       {
         label: 'Cantidad por Estado',
-        backgroundColor: '#3b82f6', // blue-500
+        backgroundColor: '#3b82f6',
         data,
       },
     ],
@@ -399,7 +390,7 @@ const chartDataOpType = computed(() => {
     datasets: [
       {
         label: 'Cantidad por Operación',
-        backgroundColor: '#10b981', // emerald-500
+        backgroundColor: '#10b981',
         data,
       },
     ],

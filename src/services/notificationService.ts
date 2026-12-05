@@ -19,9 +19,6 @@ export interface NotificationsPaginatedResponse {
 }
 
 export const notificationService = {
-  /**
-   * Obtiene las notificaciones in-app del usuario autenticado.
-   */
   async getInAppNotifications(
     params: GetNotificationsParams = {}
   ): Promise<NotificationsPaginatedResponse> {
@@ -45,16 +42,10 @@ export const notificationService = {
     };
   },
 
-  /**
-   * Marca una notificación como leída.
-   */
   async markAsRead(notificationId: string): Promise<void> {
     await api.put(`/notifications/in-app/${notificationId}/read`);
   },
 
-  /**
-   * Marca todas las notificaciones como leídas.
-   */
   async markAllAsRead(): Promise<void> {
     const response = await api.get('/notifications/in-app', {
       params: { readStatus: false, page: 0, pageSize: 1000 },
@@ -65,9 +56,6 @@ export const notificationService = {
     }
   },
 
-  /**
-   * Obtiene el conteo de notificaciones no leídas.
-   */
   async getUnreadCount(): Promise<number> {
     const response = await api.get('/notifications/in-app', {
       params: { readStatus: false, page: 0, pageSize: 1 },

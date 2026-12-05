@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-4">
-    <!-- Date filters -->
     <div class="app-card p-4 rounded-xl">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
         <div>
@@ -42,7 +41,6 @@
       </div>
     </div>
 
-    <!-- Stats summary -->
     <div class="grid grid-cols-2 gap-4">
       <div class="app-card p-4 rounded-xl">
         <p
@@ -69,7 +67,6 @@
       </div>
     </div>
 
-    <!-- Loading -->
     <div
       v-if="loading"
       class="flex items-center justify-center py-12 gap-2 text-gray-400"
@@ -80,7 +77,6 @@
       <span class="text-sm">{{ t('propertyDetails.visitsHistoryLoading') }}</span>
     </div>
 
-    <!-- Empty: no visits registered for this property (PA) -->
     <div
       v-else-if="hasNoRegisteredVisits"
       class="text-center py-12 app-card rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700"
@@ -91,7 +87,6 @@
       </p>
     </div>
 
-    <!-- Empty: filters or no completed visits in range -->
     <div
       v-else-if="filteredVisits.length === 0"
       class="text-center py-12 app-card rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700"
@@ -106,7 +101,6 @@
       </p>
     </div>
 
-    <!-- Table -->
     <div v-else class="app-card rounded-xl overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-secondary">

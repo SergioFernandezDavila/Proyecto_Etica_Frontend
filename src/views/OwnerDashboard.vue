@@ -10,7 +10,6 @@
     </div>
 
     <div class="app-card p-6">
-      <!-- Contenido original de propiedades -->
       <div v-if="loadingProps" class="text-center py-10">
         <div
           class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"

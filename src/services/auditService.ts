@@ -22,7 +22,7 @@ export interface IdentityAuditLog extends BaseAuditLog {
   performedByEmail?: string;
   performedByName?: string;
   ipAddress?: string;
-  status?: string; // "SUCCESS" | "FAILURE"
+  status?: string;
   category?: string;
   sequenceNumber?: number;
   previousHash?: string;
@@ -82,9 +82,6 @@ export interface AccessControlAuditLog {
 }
 
 export const auditService = {
-  /**
-   * Identity Audit Logs (Formerly /audit/logs)
-   */
   async getIdentityAudit(filters: {
     userId?: string;
     action?: string;
@@ -131,9 +128,6 @@ export const auditService = {
     return response.data;
   },
 
-  /**
-   * Property Audit Logs
-   */
   async getPropertyAudit(filters: {
     propertyId?: string;
     userId?: string;
@@ -149,9 +143,6 @@ export const auditService = {
     return response.data;
   },
 
-  /**
-   * Profile Audit Logs (Formerly /audit-logs)
-   */
   async getProfileAudit(filters: {
     personId?: string;
     changedBy?: string;
@@ -167,9 +158,6 @@ export const auditService = {
     return response.data;
   },
 
-  /**
-   * Access Control Audit Logs (/roles/audit)
-   */
   async getAccessControlAudit(filters: {
     roleId?: string;
     roleCode?: string;

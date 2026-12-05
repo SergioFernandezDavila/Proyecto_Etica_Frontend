@@ -6,7 +6,6 @@
         isMinimalInfo,
     }"
   >
-    <!-- Card Status Tag (Prominent for terminal states) -->
     <div
       v-if="isMinimalInfo"
       class="absolute top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none"
@@ -26,7 +25,6 @@
       </span>
     </div>
 
-    <!-- Quick Action Buttons (Top Right) -->
     <div class="absolute top-3 right-3 z-40 flex gap-2">
       <slot
         name="actions-top"
@@ -35,7 +33,6 @@
       ></slot>
     </div>
 
-    <!-- Details/History Button (Top Left) -->
     <button
       v-if="showHistoryButton"
       @click="$emit('view-details', property)"
@@ -45,7 +42,6 @@
       <IconLucideClipboardList class="w-5 h-5" />
     </button>
 
-    <!-- Main Image Carousel / Container -->
     <div
       class="relative aspect-[4/3] bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-400 overflow-hidden group/carousel"
       :class="{ 'grayscale opacity-60': isMinimalInfo }"
@@ -57,7 +53,6 @@
           :class="{ 'group-hover/carousel:scale-105': !isMinimalInfo }"
           @error="handleImageError"
         />
-        <!-- Navigation Buttons -->
         <button
           v-if="property.imageUrls.length > 1 && !isMinimalInfo"
           @click.stop="prevImage"
@@ -73,7 +68,6 @@
           <IconLucideChevronRight class="w-4 h-4" />
         </button>
 
-        <!-- Dots -->
         <div
           v-if="property.imageUrls.length > 1 && !isMinimalInfo"
           class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-20"
@@ -93,7 +87,6 @@
         </span>
       </div>
 
-      <!-- Operation Type Badge -->
       <div v-if="!isMinimalInfo" class="absolute top-3 left-14 z-10">
         <fwb-badge :type="getOpTypeBadge(property.operationType)">
           {{
@@ -104,7 +97,6 @@
         </fwb-badge>
       </div>
 
-      <!-- Floating Status Badge (Only for active states) -->
       <div v-if="!isMinimalInfo" class="absolute bottom-3 right-3">
         <span
           :class="statusBadgeClass"
@@ -115,13 +107,11 @@
       </div>
     </div>
 
-    <!-- Card Content -->
     <div
       class="flex-1 flex flex-col p-5 sm:p-6"
       :class="{ 'grayscale-[0.5]': isMinimalInfo }"
     >
       <div class="flex-1 flex flex-col gap-3">
-        <!-- Title with proper typography scale -->
         <div class="space-y-1">
           <p
             class="text-[0.625rem] font-semibold uppercase tracking-wide text-gray-400"
@@ -146,7 +136,6 @@
           </div>
         </div>
 
-        <!-- Stats Grid (Hide or minimize for sold/deleted) -->
         <div
           v-if="!isMinimalInfo"
           class="grid grid-cols-2 gap-3 py-3 border-y border-gray-100 dark:border-gray-700"
@@ -175,7 +164,6 @@
           </div>
         </div>
 
-        <!-- Simple Info for Sold/Deleted -->
         <div
           v-else
           class="flex justify-between items-center py-2 text-xs border-t border-gray-200 dark:border-gray-700 mt-auto"
@@ -189,14 +177,12 @@
         </div>
 
         <div class="mt-auto space-y-3">
-          <!-- Document Upload (Hidden for terminal states) -->
           <slot
             v-if="!isMinimalInfo"
             name="documents"
             :property="property"
           ></slot>
 
-          <!-- Action Buttons Section with proper spacing -->
           <div class="flex flex-wrap gap-2 pt-2">
             <slot
               name="actions-bottom"
@@ -218,7 +204,6 @@ import { FwbBadge } from 'flowbite-vue';
 import { usePropertyStatus } from '@/composables/usePropertyStatus';
 import type { Property } from '@/types/property';
 
-// Icons
 import IconLucideImage from '~icons/lucide/image';
 import IconLucideClipboardList from '~icons/lucide/clipboard-list';
 import IconLucideMapPin from '~icons/lucide/map-pin';

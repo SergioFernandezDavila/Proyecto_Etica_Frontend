@@ -1,20 +1,8 @@
 <template>
-  <!--
-    RescheduleModal.vue
-    Modal para reprogramar una visita cancelada.
-    Muestra un selector de fecha/hora con validación de disponibilidad.
-
-    Formulario modal para seleccionar nueva fecha y hora
-    con validación de disponibilidad del agente y del inmueble.
-
-    USO:
-      <RescheduleModal v-model="modalVisible" :visit="visit" @rescheduled="handleRescheduled" />
-  -->
   <BaseModal
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <!-- Header -->
     <template #header>
       <div class="flex items-center gap-3">
         <div class="bg-indigo-100 dark:bg-indigo-900/40 rounded-full p-2">
@@ -34,10 +22,8 @@
       </div>
     </template>
 
-    <!-- Body -->
     <template #body>
       <div class="space-y-5">
-        <!-- Info banner -->
         <div
           class="flex items-start gap-3 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700 rounded-xl px-4 py-3"
         >
@@ -49,7 +35,6 @@
           </p>
         </div>
 
-        <!-- Error banner -->
         <div
           v-if="error"
           class="flex items-start gap-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-xl px-4 py-3 text-sm"
@@ -58,7 +43,6 @@
           {{ error }}
         </div>
 
-        <!-- New date/time picker -->
         <div>
           <label
             class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
@@ -89,7 +73,6 @@
           </p>
         </div>
 
-        <!-- Optional notes -->
         <div>
           <label
             class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
@@ -113,7 +96,6 @@
       </div>
     </template>
 
-    <!-- Footer -->
     <template #footer>
       <div class="flex gap-3 justify-end w-full">
         <FwbButton @click="close" color="alternative">
@@ -157,10 +139,9 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-// ── Props & Emits ─────────────────────────────────────────────────────────
 const props = defineProps<{
-  modelValue: boolean; // v-model: controls visibility
-  visit: Visit; // The cancelled visit to reschedule
+  modelValue: boolean;
+  visit: Visit;
 }>();
 
 const emit = defineEmits<{
@@ -168,30 +149,25 @@ const emit = defineEmits<{
   (e: 'rescheduled', response: RescheduleResponse): void;
 }>();
 
-// ── Composable ────────────────────────────────────────────────────────────
 const { loading, error, reschedule } = useReschedule();
 
-// ── Local state ───────────────────────────────────────────────────────────
 const newStartTime = ref('');
 const notes = ref('');
 const dateError = ref('');
 
-// Minimum selectable datetime = now + 30 minutes (respecting browser local timezone)
 const minDateTime = computed(() => {
   const now = new Date();
   now.setMinutes(now.getMinutes() + 30);
   return utcIsoToLocalInput(now.toISOString());
 });
 
-// Calculate the duration of the original visit
 const visitDuration = computed(() => {
   if (!props.visit?.startTime || !props.visit?.endTime) return 0;
   const start = new Date(props.visit.startTime).getTime();
   const end = new Date(props.visit.endTime).getTime();
-  return end - start; // in milliseconds
+  return end - start;
 });
 
-// Reset form when modal opens
 watch(
   () => props.modelValue,
   (open) => {
@@ -204,7 +180,6 @@ watch(
   }
 );
 
-// ── Methods ───────────────────────────────────────────────────────────────
 function close() {
   emit('update:modelValue', false);
 }
@@ -226,7 +201,6 @@ function validate(): boolean {
 async function handleSubmit() {
   if (!validate()) return;
 
-  // Convert datetime-local strings to UTC ISO-8601 strings ending in 'Z'
   const newStartTimeISO = localInputToUtcIso(newStartTime.value);
   const newEndTimeDate = new Date(
     new Date(newStartTime.value).getTime() + visitDuration.value

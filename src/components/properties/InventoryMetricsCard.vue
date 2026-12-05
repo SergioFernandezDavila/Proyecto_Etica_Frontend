@@ -2,7 +2,6 @@
   <div
     class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-5"
   >
-    <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-2">
         <IconLucideClock class="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -17,7 +16,6 @@
           </p>
         </div>
       </div>
-      <!-- Operation type filter -->
       <select
         v-model="selectedOpType"
         @change="reload"
@@ -32,7 +30,6 @@
       </select>
     </div>
 
-    <!-- Loading -->
     <div
       v-if="loading"
       class="flex items-center justify-center py-6 gap-2 text-gray-400"
@@ -45,7 +42,6 @@
       }}</span>
     </div>
 
-    <!-- Error -->
     <div
       v-else-if="error"
       class="text-sm text-red-500 dark:text-red-400 py-3 text-center"
@@ -53,9 +49,7 @@
       {{ t('agentDashboard.inventoryMetricsError') }}
     </div>
 
-    <!-- Data -->
     <div v-else-if="metrics" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <!-- Average days (main KPI) -->
       <div
         class="col-span-2 sm:col-span-1 bg-blue-50 dark:bg-blue-900/30 rounded-lg p-3 flex flex-col items-center justify-center text-center"
       >
@@ -69,7 +63,6 @@
         </span>
       </div>
 
-      <!-- Sold -->
       <div
         class="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 flex flex-col items-center justify-center text-center"
       >
@@ -84,7 +77,6 @@
         </span>
       </div>
 
-      <!-- Retired -->
       <div
         class="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-3 flex flex-col items-center justify-center text-center"
       >
@@ -99,7 +91,6 @@
         </span>
       </div>
 
-      <!-- Active -->
       <div
         class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 flex flex-col items-center justify-center text-center"
       >
@@ -115,7 +106,6 @@
       </div>
     </div>
 
-    <!-- Applied filter badge -->
     <div v-if="metrics && selectedOpType" class="mt-3 flex items-center gap-1">
       <span class="text-xs text-gray-400">
         {{ t('agentDashboard.inventoryMetricsFilteredBy') }}

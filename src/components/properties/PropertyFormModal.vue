@@ -7,7 +7,6 @@
     @update:model-value="$emit('update:modelValue', $event)"
   >
     <template #body>
-      <!-- Scrollable content area for large forms -->
       <div
         class="max-h-[calc(100vh-200px)] overflow-y-auto px-1 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600"
       >

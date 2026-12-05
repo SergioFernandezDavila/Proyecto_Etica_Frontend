@@ -149,17 +149,11 @@ export interface SecurityAlert {
 }
 
 export const accessControlService = {
-  /**
-   * Obtiene la matriz completa de roles, módulos, acciones y tipos de acceso (MAC/RBAC/DAC)
-   */
   async getMatrix(): Promise<RoleMatrixData> {
     const response = await api.get<ApiResponse<RoleMatrixData>>('/roles/matrix');
     return response.data.data;
   },
 
-  /**
-   * Guarda de forma atómica la matriz de roles y permisos con sus tipos de acceso
-   */
   async updateMatrix(payload: RoleMatrixBatchUpdatePayload): Promise<RoleMatrixData> {
     const response = await api.put<ApiResponse<RoleMatrixData>>('/roles/matrix', payload, {
       headers: { 'X-Confirm-Sensitive-Action': 'CONFIRMED' },
@@ -167,9 +161,6 @@ export const accessControlService = {
     return response.data.data;
   },
 
-  /**
-   * Obtiene la lista paginada de roles
-   */
   async getRoles(page = 0, pageSize = 50): Promise<ApiResponse<RoleItem[]>> {
     const response = await api.get<ApiResponse<RoleItem[]>>('/roles', {
       params: { page, pageSize },
@@ -177,33 +168,21 @@ export const accessControlService = {
     return response.data;
   },
 
-  /**
-   * Obtiene un rol por su ID
-   */
   async getRoleById(id: string): Promise<RoleItem> {
     const response = await api.get<ApiResponse<RoleItem>>(`/roles/${id}`);
     return response.data.data;
   },
 
-  /**
-   * Crea un nuevo rol en el sistema
-   */
   async createRole(payload: CreateRolePayload): Promise<RoleItem> {
     const response = await api.post<ApiResponse<RoleItem>>('/roles', payload);
     return response.data.data;
   },
 
-  /**
-   * Actualiza los datos y/o permisos de un rol específico
-   */
   async updateRole(id: string, payload: UpdateRolePayload): Promise<RoleItem> {
     const response = await api.patch<ApiResponse<RoleItem>>(`/roles/${id}`, payload);
     return response.data.data;
   },
 
-  /**
-   * Asigna un permiso individual a un rol
-   */
   async assignPermission(roleId: string, permission: PermissionEntry): Promise<RoleItem> {
     const response = await api.post<ApiResponse<RoleItem>>(
       `/roles/${roleId}/permissions`,
@@ -212,9 +191,6 @@ export const accessControlService = {
     return response.data.data;
   },
 
-  /**
-   * Revoca un permiso individual de un rol
-   */
   async revokePermission(roleId: string, permission: PermissionEntry): Promise<RoleItem> {
     const response = await api.delete<ApiResponse<RoleItem>>(`/roles/${roleId}/permissions`, {
       data: permission,
@@ -222,18 +198,12 @@ export const accessControlService = {
     return response.data.data;
   },
 
-  /**
-   * Elimina un rol personalizado del sistema
-   */
   async deleteRole(id: string): Promise<void> {
     await api.delete<ApiResponse<void>>(`/roles/${id}`, {
       headers: { 'X-Confirm-Sensitive-Action': 'CONFIRMED' },
     });
   },
 
-  /**
-   * Obtiene los logs de auditoría de control de acceso
-   */
   async getAuditLogs(
     filters: AccessControlAuditFilters = {}
   ): Promise<ApiResponse<AccessControlAuditLog[]>> {
@@ -243,17 +213,11 @@ export const accessControlService = {
     return response.data;
   },
 
-  /**
-   * Verifica la integridad de la cadena HMAC-SHA256 de los logs de control de acceso
-   */
   async verifyAuditIntegrity(): Promise<ApiResponse<AuditIntegrityResponse>> {
     const response = await api.get<ApiResponse<AuditIntegrityResponse>>('/roles/audit/verify');
     return response.data;
   },
 
-  /**
-   * Exporta los logs filtrados de control de acceso a CSV
-   */
   async exportAuditCsv(filters: AccessControlAuditFilters = {}): Promise<Blob> {
     const response = await api.get('/roles/audit/export', {
       params: filters,
@@ -262,9 +226,6 @@ export const accessControlService = {
     return response.data as Blob;
   },
 
-  /**
-   * Obtiene las alertas de seguridad generadas en control de acceso
-   */
   async getSecurityAlerts(page = 0, pageSize = 20): Promise<ApiResponse<SecurityAlert[]>> {
     const response = await api.get<ApiResponse<SecurityAlert[]>>('/roles/audit/alerts', {
       params: { page, pageSize },
@@ -272,9 +233,6 @@ export const accessControlService = {
     return response.data;
   },
 
-  /**
-   * Obtiene el catálogo general de permisos
-   */
   async getPermissionsCatalog(page = 0, pageSize = 100): Promise<unknown[]> {
     const response = await api.get<ApiResponse<unknown[]>>('/permissions', {
       params: { page, pageSize },

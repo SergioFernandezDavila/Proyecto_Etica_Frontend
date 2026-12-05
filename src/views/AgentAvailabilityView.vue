@@ -1,6 +1,5 @@
 <template>
   <div class="app-page p-6 space-y-6">
-    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-primary dark:text-white">
@@ -18,9 +17,7 @@
       </div>
     </div>
 
-    <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      <!-- Agent Selection Panel -->
       <div class="lg:col-span-1 space-y-4">
         <div class="app-card p-4 space-y-4">
           <h2 class="font-bold text-lg text-primary dark:text-white flex items-center gap-2">
@@ -54,7 +51,6 @@
         </div>
       </div>
 
-      <!-- Weekly View Panel -->
       <div class="lg:col-span-3 space-y-4">
         <div v-if="!selectedAgentId" class="app-card p-12 text-center text-secondary">
           <IconLucideInfo class="w-12 h-12 text-blue-400 mx-auto mb-4" />
@@ -86,7 +82,6 @@
                 {{ dayNames[day] }}
               </h3>
               
-              <!-- Recurring slots for this day -->
               <div class="space-y-2 flex-1">
                 <div v-if="getRecurringForDay(day).length === 0" class="text-center py-6 text-xs text-gray-400 italic">
                   {{ t('availability.noHours', 'Sin horas recurrentes') }}
@@ -103,7 +98,6 @@
                 </div>
               </div>
 
-              <!-- Exceptions for this day -->
               <div class="mt-4 border-t border-gray-100 dark:border-gray-700 pt-3">
                 <h4 class="text-[10px] font-bold uppercase text-gray-400 tracking-tighter mb-2">
                   {{ t('availability.exceptions', 'Excepciones') }}
@@ -131,7 +125,6 @@
       </div>
     </div>
 
-    <!-- Add/Edit Slot Modal -->
     <fwb-modal v-if="showSlotModal" @close="showSlotModal = false">
       <template #header>
         <h3 class="text-lg font-bold">
@@ -220,7 +213,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Templates Management Modal -->
     <fwb-modal v-if="showTemplateModal" @close="showTemplateModal = false" size="lg">
       <template #header>
         <h3 class="text-lg font-bold">
@@ -329,7 +321,6 @@
         </div>
 
         <div v-else class="space-y-4">
-          <!-- Template Edit/Create Form -->
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
@@ -439,7 +430,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Toasts / Alerts -->
     <div v-if="toast.visible" class="fixed bottom-5 right-5 z-50">
       <fwb-alert :type="toast.type" class="shadow-lg">
         {{ toast.message }}
@@ -475,7 +465,6 @@ import IconLucidePencil from '~icons/lucide/pencil';
 
 const { t } = useI18n();
 
-// Days list (1-7 = Monday-Sunday)
 const daysOfWeek = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 const dayNames: Record<string, string> = {
   MONDAY: t('days.monday', 'Lunes'),
@@ -539,7 +528,6 @@ const showToast = (message: string, type: 'success' | 'danger' = 'success') => {
 const loadAgents = async () => {
   try {
     const res = await userService.getUsers(0, 100, 'ACTIVE');
-    // Filter only employees/agents
     agents.value = (res.data || []).filter(
       (user: any) =>
         user.userType === 'EMPLOYEE' ||

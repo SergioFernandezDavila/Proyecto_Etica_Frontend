@@ -1,8 +1,6 @@
 <template>
   <div class="p-6 max-w-6xl mx-auto">
-    <!-- Encabezado -->
     <div class="mb-6">
-      <!-- Back button -->
       <div>
         <fwb-button
           tag="router-link"
@@ -31,7 +29,6 @@
           </p>
         </div>
 
-        <!-- Botón crear nueva versión (solo ADMINISTRADOR) -->
         <fwb-button v-if="isAdmin" @click="openCreateModal" color="green">
           <template #prefix>
             <IconLucidePlus class="w-4 h-4" />
@@ -41,12 +38,10 @@
       </div>
     </div>
 
-    <!-- Estado de carga -->
     <div v-if="loading" class="flex justify-center items-center py-20">
       <fwb-spinner size="10" />
     </div>
 
-    <!-- Sin versiones -->
     <div
       v-else-if="versions.length === 0"
       class="text-center py-16 bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-300 dark:border-gray-600"
@@ -60,7 +55,6 @@
       </p>
     </div>
 
-    <!-- Tabla de versiones -->
     <div
       v-else
       class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden"
@@ -143,9 +137,6 @@
       </table>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- Modal: Crear nueva versión -->
-    <!-- ============================================================ -->
     <fwb-modal
       v-if="showCreateModal"
       @close="closeCreateModal"
@@ -159,7 +150,6 @@
       </template>
       <template #body>
         <form @submit.prevent="submitNewVersion" class="space-y-5">
-          <!-- Número de versión (readonly, calculado) -->
           <div>
             <label
               class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -173,7 +163,6 @@
             />
           </div>
 
-          <!-- Título -->
           <div>
             <label
               class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -189,7 +178,6 @@
             />
           </div>
 
-          <!-- Descripción del cambio -->
           <div>
             <label
               class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -205,7 +193,6 @@
             />
           </div>
 
-          <!-- Editor de contenido -->
           <div>
             <label
               class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -225,7 +212,6 @@
             </p>
           </div>
 
-          <!-- Error -->
           <div
             v-if="createError"
             class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm dark:bg-red-900/20 dark:border-red-800 dark:text-red-400"
@@ -259,9 +245,6 @@
       </template>
     </fwb-modal>
 
-    <!-- ============================================================ -->
-    <!-- Modal: Ver contenido de una versión -->
-    <!-- ============================================================ -->
     <fwb-modal
       v-if="selectedVersion"
       @close="selectedVersion = null"
@@ -288,7 +271,6 @@
         </div>
       </template>
       <template #body>
-        <!-- Metadata -->
         <div class="px-3 py-2 mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
           <div
             class="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-300"
@@ -313,7 +295,6 @@
           </div>
         </div>
 
-        <!-- Contenido scrolleable -->
         <div class="max-h-96 overflow-y-auto">
           <pre
             class="whitespace-pre-wrap font-sans text-sm text-gray-800 dark:text-gray-200 leading-relaxed p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
@@ -349,23 +330,14 @@ import IconLucidePlus from '~icons/lucide/plus';
 import IconLucideFileText from '~icons/lucide/file-text';
 import IconLucideSave from '~icons/lucide/save';
 
-// ----------------------------------------------------------------
-// Language, router & params
-// ----------------------------------------------------------------
 const { t } = useI18n();
 const route = useRoute();
 const operationId = computed(() => route.params.operationId as string);
 
-// ----------------------------------------------------------------
-// Estado general
-// ----------------------------------------------------------------
 const versions = ref<ContractVersionResponse[]>([]);
 const loading = ref(false);
 const selectedVersion = ref<ContractVersionResponse | null>(null);
 
-// ----------------------------------------------------------------
-// Rol del usuario
-// ----------------------------------------------------------------
 const authStore = useAuthStore();
 const user = computed(() => authStore.user as UserClaims | null);
 
@@ -374,9 +346,6 @@ const isAdmin = computed(() => {
   return roles.includes('ADMIN') || user.value?.userType === 'ADMIN';
 });
 
-// ----------------------------------------------------------------
-// Modal de creación
-// ----------------------------------------------------------------
 const showCreateModal = ref(false);
 const submitting = ref(false);
 const createError = ref('');
@@ -421,7 +390,6 @@ async function submitNewVersion() {
       user.value?.name || ''
     );
     versions.value.push(created);
-    // Reordenar por número de versión
     versions.value.sort((a, b) => a.versionNumber - b.versionNumber);
     closeCreateModal();
   } catch (err: unknown) {
@@ -432,9 +400,6 @@ async function submitNewVersion() {
   }
 }
 
-// ----------------------------------------------------------------
-// Ver detalle de una versión
-// ----------------------------------------------------------------
 function viewVersion(version: ContractVersionResponse) {
   selectedVersion.value = version;
 }
@@ -453,9 +418,6 @@ function statusBadgeClass(status: string): string {
   }
 }
 
-// ----------------------------------------------------------------
-// Cargar versiones al montar
-// ----------------------------------------------------------------
 onMounted(async () => {
   loading.value = true;
   try {

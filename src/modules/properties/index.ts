@@ -1,8 +1,3 @@
-/**
- * Properties Module
- *
- * Property management functionality
- */
 
 export { propertyService } from './services/propertyService';
 export type {

@@ -298,7 +298,6 @@ const hasSearched = ref(false);
 const fetchSuggestions = async () => {
   loadingSuggestions.value = true;
   try {
-    // Usamos el personId (ID de MongoDB) para obtener sugerencias basadas en preferencias
     const searchId = props.client.personId || props.client.id;
     const response = await api.get(
       `/properties/filtrar?buscador_id=${searchId}`

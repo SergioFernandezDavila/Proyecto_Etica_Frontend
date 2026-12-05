@@ -1,6 +1,5 @@
 <template>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex text-gray-900 dark:text-gray-100">
-    <!-- Mobile Sidebar Overlay -->
     <Transition
       enter-active-class="transition-opacity ease-linear duration-300"
       enter-from-class="opacity-0"
@@ -16,12 +15,10 @@
       ></div>
     </Transition>
 
-    <!-- Sidebar Component (Desktop & Mobile) -->
     <aside
       class="fixed inset-y-0 left-0 flex flex-col w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700/80 z-50 transform transition-transform duration-300 ease-in-out md:translate-x-0"
       :class="[isSidebarOpen ? 'translate-x-0' : '-translate-x-full']"
     >
-      <!-- Brand Header -->
       <div class="h-16 flex items-center justify-between px-6 border-b border-gray-200 dark:border-gray-700/80">
         <router-link to="/dashboard" class="flex items-center gap-2.5 font-bold text-lg text-blue-600 dark:text-blue-400">
           <IconLucideBuilding class="w-6 h-6 animate-pulse" />
@@ -37,10 +34,8 @@
         </button>
       </div>
 
-      <!-- Navigation Links -->
       <nav class="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
         <ul class="space-y-1.5">
-          <!-- Admin Links -->
           <template v-if="isAdmin">
             <NavLink
               v-if="authStore.can('users', 'read')"
@@ -93,7 +88,6 @@
             />
           </template>
 
-          <!-- OSI (Oficial de Seguridad) Links -->
           <template v-if="isOsi && !isAdmin">
             <NavLink
               v-if="authStore.can('users', 'read')"
@@ -116,7 +110,6 @@
             />
           </template>
 
-          <!-- Security Officer Links -->
           <template v-if="isSecurity && !isAdmin && !isOsi">
             <NavLink
               to="/dashboard/admin/audit"
@@ -143,7 +136,6 @@
             />
           </template>
 
-          <!-- Agent Links -->
           <template v-if="isAgent">
             <NavLink
               to="/dashboard/agent"
@@ -176,7 +168,6 @@
             </NavLink>
           </template>
 
-          <!-- Owner Links -->
           <template v-if="isOwner">
             <NavLink
               to="/dashboard/owner"
@@ -185,7 +176,6 @@
             />
           </template>
 
-          <!-- Client Links -->
           <template v-if="isClient">
             <NavLink
               to="/properties"
@@ -199,10 +189,8 @@
             />
           </template>
 
-          <!-- Divider -->
           <li class="h-px bg-gray-100 dark:bg-gray-700/60 my-4 mx-2"></li>
 
-          <!-- Shared/Common Links -->
           <NavLink
             v-if="isAdmin || isAgent"
             to="/calendar"
@@ -229,7 +217,6 @@
         </ul>
       </nav>
 
-      <!-- User Profile Footer Section -->
       <div class="p-4 border-t border-gray-200 dark:border-gray-700/80 flex items-center justify-between gap-3 bg-gray-50/50 dark:bg-gray-800/40">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-blue-600 dark:bg-blue-700 flex-shrink-0 flex items-center justify-center text-white font-bold uppercase shadow-sm">
@@ -266,11 +253,8 @@
       </div>
     </aside>
 
-    <!-- Main Workspace Container -->
     <div class="flex-1 flex flex-col min-w-0 md:pl-64">
-      <!-- Top header -->
       <header class="h-16 sticky top-0 z-40 bg-white/80 dark:bg-gray-800/80 backdrop-blur border-b border-gray-200 dark:border-gray-700/80 flex items-center justify-between px-4 md:px-8">
-        <!-- Left Side: Mobile Hamburger & Section Label -->
         <div class="flex items-center gap-4">
           <button
             @click="toggleSidebar"
@@ -285,7 +269,6 @@
           </h2>
         </div>
 
-        <!-- Right Side: Utilities -->
         <div class="flex items-center gap-3">
           <NotificationBell />
           <LanguageSwitcher />
@@ -293,7 +276,6 @@
         </div>
       </header>
 
-      <!-- Page Content -->
       <main class="p-4 md:p-8 flex-1 w-full max-w-7xl mx-auto">
         <router-view />
       </main>
@@ -313,7 +295,6 @@ import NotificationBell from '@/components/notifications/NotificationBell.vue';
 import NotificationBadge from '@/components/visits/reassignment/NotificationBadge.vue';
 import VisitRequestNotificationBadge from '@/components/visits/requests/VisitRequestNotificationBadge.vue';
 
-// Lucide Icons
 import IconLucideFileText from '~icons/lucide/file-text';
 import IconLucideTrophy from '~icons/lucide/trophy';
 import IconLucideBarChart2 from '~icons/lucide/bar-chart-2';
@@ -351,12 +332,10 @@ const closeSidebar = () => {
   isSidebarOpen.value = false;
 };
 
-// Cierra el sidebar al navegar (útil en móviles)
 watch(() => route.path, () => {
   closeSidebar();
 });
 
-// Funciones auxiliares
 const getUserEmail = () =>
   user.value?.email || user.value?.sub || t('common.noEmail');
 const getUserDisplayName = () => {

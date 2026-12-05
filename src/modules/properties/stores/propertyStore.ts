@@ -28,7 +28,6 @@ export const usePropertyStore = defineStore('property', () => {
   const setPrimaryImage = async (propertyId: string, imageId: string) => {
     try {
       await propertyService.setPrimaryImage(propertyId, imageId);
-      // Update local state instead of refetching everything
       images.value = images.value.map((img) => ({
         ...img,
         isPrimary: img.id === imageId,

@@ -14,7 +14,6 @@
       </span>
     </button>
 
-    <!-- Dropdown -->
     <Transition
       enter-active-class="transition duration-200 ease-out"
       enter-from-class="transform scale-95 opacity-0"
@@ -82,7 +81,6 @@
           >
             Mostrar todas las notificaciones
           </router-link>
-          <!-- Enlace a configuración de alertas (solo admin) -->
           <router-link
             v-if="isAdmin"
             to="/dashboard/admin/alert-settings"
@@ -114,7 +112,7 @@
 
   const toggleDropdown = async () => {
     if (!isOpen.value) {
-      await fetchNotifications(); // carga las 10 primeras
+      await fetchNotifications();
     }
     isOpen.value = !isOpen.value;
   };

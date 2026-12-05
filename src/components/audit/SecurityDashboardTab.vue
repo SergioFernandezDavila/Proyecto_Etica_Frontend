@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-6">
-    <!-- Security KPIs -->
     <div class="flex items-center justify-between">
       <div>
         <h3 class="text-base font-bold text-gray-900 dark:text-white">
@@ -45,7 +44,6 @@
       </div>
     </div>
 
-    <!-- Active Sessions Filter & Table -->
     <div class="app-card p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h4 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">

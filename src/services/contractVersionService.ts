@@ -5,7 +5,6 @@ import type {
 } from '@/types/contractVersion';
 
 export const contractVersionService = {
-  // Crear nueva versión de contrato (solo ADMINISTRADOR)
   async createContractVersion(
     operationId: string,
     data: CreateContractVersionRequest,
@@ -17,7 +16,6 @@ export const contractVersionService = {
     return res.data;
   },
 
-  // Obtener todas las versiones de un contrato por operationId
   async getContractVersions(
     operationId: string
   ): Promise<ContractVersionResponse[]> {
@@ -26,7 +24,6 @@ export const contractVersionService = {
     return res.data;
   },
 
-  // Obtener el detalle completo de una versión específica
   async getContractVersionById(
     versionId: string
   ): Promise<ContractVersionResponse> {

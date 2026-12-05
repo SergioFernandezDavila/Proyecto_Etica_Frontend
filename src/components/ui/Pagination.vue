@@ -2,7 +2,6 @@
   <div
     class="flex flex-col md:flex-row justify-between items-center gap-4 py-6"
   >
-    <!-- Items per page selector -->
     <div
       class="flex items-center gap-2 text-sm text-secondary order-2 md:order-1"
     >
@@ -20,7 +19,6 @@
       </span>
     </div>
 
-    <!-- Navigation logic -->
     <nav
       aria-label="Page navigation"
       class="flex flex-wrap items-center justify-center gap-4 order-1 md:order-2"
@@ -69,7 +67,6 @@
         </li>
       </ul>
 
-      <!-- Go to page -->
       <div v-if="totalPages > 1" class="flex items-center gap-2">
         <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
           {{ t('common.goTo') }}
@@ -125,7 +122,7 @@ const visiblePages = computed(() => {
     for (let i = 0; i < total; i++) pages.push(i);
   } else {
     pages.push(0);
-    if (current > 3) pages.push(-1); // ellipsis
+    if (current > 3) pages.push(-1);
 
     const start = Math.max(1, current - 1);
     const end = Math.min(total - 2, current + 1);
@@ -134,7 +131,7 @@ const visiblePages = computed(() => {
       if (!pages.includes(i)) pages.push(i);
     }
 
-    if (current < total - 4) pages.push(-1); // ellipsis
+    if (current < total - 4) pages.push(-1);
     if (!pages.includes(total - 1)) pages.push(total - 1);
   }
   return pages;

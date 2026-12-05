@@ -30,7 +30,6 @@
           {{ formError }}
         </div>
 
-        <!-- Recipient Section Container -->
         <div class="border border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/40 p-4 rounded-xl space-y-4">
           <div class="flex justify-between items-center pb-2 border-b border-gray-200/50 dark:border-gray-700/50">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -38,7 +37,6 @@
             </span>
           </div>
 
-          <!-- Selection mode tabs -->
           <div class="grid grid-cols-2 gap-2 bg-gray-200/50 dark:bg-gray-900/50 p-1 rounded-lg">
             <button
               type="button"
@@ -58,7 +56,6 @@
             </button>
           </div>
 
-          <!-- Mode 1: Registered User -->
           <div v-if="!isManualMode" class="space-y-3">
             <div>
               <label class="block mb-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -106,7 +103,6 @@
               </p>
             </div>
 
-            <!-- Selected Client Info Badge/Card -->
             <div
               v-if="selectedClientInfo"
               class="flex items-center space-x-3 bg-blue-50/50 dark:bg-blue-900/10 p-3 rounded-lg border border-blue-100/50 dark:border-blue-800/30 transition-all"
@@ -125,7 +121,6 @@
               </div>
             </div>
 
-            <!-- Manual Edit Checkbox when client is selected -->
             <div v-if="selectedClientId" class="flex items-center space-x-2 pt-1">
               <input
                 id="manual-email-toggle"
@@ -139,7 +134,6 @@
             </div>
           </div>
 
-          <!-- Mode 2: Manual Email or Edit override -->
           <div v-if="isManualMode || (selectedClientId && manualEmailInput)" class="space-y-3">
             <div>
               <label class="block mb-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -165,7 +159,6 @@
           </div>
         </div>
 
-        <!-- Optional Message Section -->
         <div class="space-y-2">
           <label
             class="block text-sm font-medium text-gray-700 dark:text-gray-300"

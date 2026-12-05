@@ -1,5 +1,3 @@
-// src/composables/useReschedule.ts
-// Composable for the reschedule cancelled visit feature.
 
 import { ref } from 'vue';
 import rescheduleService from '@/services/rescheduleService';
@@ -20,10 +18,6 @@ export function useReschedule() {
   const error = ref<string | null>(null);
   const rescheduledVisits = ref<Visit[]>([]);
 
-  /**
-   * Submits a reschedule request for a cancelled visit.
-   * Returns the RescheduleResponse on success, null on error.
-   */
   async function reschedule(
     visitId: string,
     agentId: string,
@@ -65,10 +59,6 @@ export function useReschedule() {
     }
   }
 
-  /**
-   * Loads all visits that were rescheduled from the given original visit.
-   * Populates rescheduledVisits ref.
-   */
   async function loadRescheduledVisits(visitId: string): Promise<void> {
     try {
       rescheduledVisits.value =

@@ -15,7 +15,6 @@
 
     <template #body>
       <form @submit.prevent="handleCreateRole" class="space-y-4">
-        <!-- Code -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Código del Rol *
@@ -32,7 +31,6 @@
           </p>
         </div>
 
-        <!-- Name -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Nombre Visible *
@@ -46,7 +44,6 @@
           />
         </div>
 
-        <!-- Description -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Descripción del Rol *
@@ -60,7 +57,6 @@
           ></textarea>
         </div>
 
-        <!-- Permissions Template -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Plantilla de Permisos Iniciales

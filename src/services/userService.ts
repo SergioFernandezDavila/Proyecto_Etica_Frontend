@@ -208,9 +208,6 @@ export const userService = {
     return res.data.data;
   },
 
-  /**
-   * Example method using API v2
-   */
   async getV2Data(): Promise<unknown> {
     const response =
       await apiClientV2.get<ApiResponse<unknown>>('/example-resource');

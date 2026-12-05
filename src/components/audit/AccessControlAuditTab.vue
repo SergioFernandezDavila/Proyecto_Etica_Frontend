@@ -1,9 +1,7 @@
 <template>
   <div class="space-y-6">
-    <!-- Filter Card -->
     <div class="app-card p-4">
       <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
-        <!-- Role Code Filter -->
         <div class="flex flex-col">
           <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
             Código de Rol
@@ -24,7 +22,6 @@
           </div>
         </div>
 
-        <!-- Action Selector -->
         <div class="flex flex-col">
           <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
             Tipo de Acción
@@ -43,7 +40,6 @@
           </select>
         </div>
 
-        <!-- Status Selector -->
         <div class="flex flex-col">
           <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
             Estado
@@ -58,7 +54,6 @@
           </select>
         </div>
 
-        <!-- Category Selector -->
         <div class="flex flex-col">
           <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
             Categoría
@@ -73,7 +68,6 @@
           </select>
         </div>
 
-        <!-- Date Range: From & To -->
         <div class="grid grid-cols-2 gap-2 md:col-span-2">
           <div>
             <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
@@ -98,7 +92,6 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
         <div class="flex gap-3">
           <fwb-button @click="resetAndLoad" gradient="blue" size="sm">
@@ -145,7 +138,6 @@
       </div>
     </div>
 
-    <!-- Integrity Verification Result Banner -->
     <div
       v-if="integrityResult"
       class="p-4 rounded-xl border flex flex-col gap-2"
@@ -176,7 +168,6 @@
       </ul>
     </div>
 
-    <!-- Security Alerts Panel -->
     <div v-if="showAlerts" class="app-card p-4 space-y-3 border border-amber-200 dark:border-amber-800">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold flex items-center gap-2 text-amber-700 dark:text-amber-300">
@@ -217,7 +208,6 @@
       </div>
     </div>
 
-    <!-- Loading State -->
     <div v-if="loading" class="text-center py-20">
       <div
         class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
@@ -227,7 +217,6 @@
       </p>
     </div>
 
-    <!-- Table of Audit Logs -->
     <div v-else-if="logs.length > 0" class="overflow-x-auto">
       <fwb-table hoverable class="min-w-full">
         <fwb-table-head>
@@ -244,14 +233,12 @@
         </fwb-table-head>
         <fwb-table-body>
           <fwb-table-row v-for="log in logs" :key="log.id" class="group">
-            <!-- DateTime -->
             <fwb-table-cell
               class="whitespace-nowrap text-[11px] font-mono text-gray-500 dark:text-gray-400"
             >
               {{ formatDateTime(log.timestamp) }}
             </fwb-table-cell>
 
-            <!-- Action Badge -->
             <fwb-table-cell>
               <span
                 :class="getActionBadgeClass(log.action)"
@@ -261,7 +248,6 @@
               </span>
             </fwb-table-cell>
 
-            <!-- Status Badge -->
             <fwb-table-cell>
               <span
                 :class="
@@ -275,7 +261,6 @@
               </span>
             </fwb-table-cell>
 
-            <!-- Role Affected -->
             <fwb-table-cell>
               <div class="flex items-center gap-1.5">
                 <span class="font-bold text-xs text-gray-900 dark:text-white">
@@ -290,7 +275,6 @@
               </div>
             </fwb-table-cell>
 
-            <!-- Responsible User -->
             <fwb-table-cell>
               <div class="flex flex-col">
                 <span class="text-xs font-bold text-gray-700 dark:text-gray-200">
@@ -305,14 +289,12 @@
               </div>
             </fwb-table-cell>
 
-            <!-- Client IP -->
             <fwb-table-cell
               class="whitespace-nowrap text-[11px] font-mono text-gray-500 dark:text-gray-400"
             >
               {{ log.ipAddress || '--' }}
             </fwb-table-cell>
 
-            <!-- Details Preview -->
             <fwb-table-cell>
               <p
                 class="text-xs text-gray-600 dark:text-gray-400 max-w-xs truncate"
@@ -322,7 +304,6 @@
               </p>
             </fwb-table-cell>
 
-            <!-- View Modal Action -->
             <fwb-table-cell class="text-right">
               <button
                 @click="openModal(log)"
@@ -336,7 +317,6 @@
         </fwb-table-body>
       </fwb-table>
 
-      <!-- Pagination Component -->
       <Pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
@@ -346,7 +326,6 @@
       />
     </div>
 
-    <!-- Empty State -->
     <div
       v-else
       class="text-center py-16 app-card border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl"
@@ -365,7 +344,6 @@
       </p>
     </div>
 
-    <!-- Details Modal -->
     <fwb-modal v-if="selectedLog" @close="selectedLog = null" size="xl">
       <template #header>
         <div class="flex items-center gap-3">
@@ -385,11 +363,9 @@
 
       <template #body>
         <div class="space-y-6">
-          <!-- Metadata Cards Grid -->
           <div
             class="grid grid-cols-1 md:grid-cols-2 gap-4 app-card p-4 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50"
           >
-            <!-- User -->
             <div class="space-y-1">
               <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
                 Usuario Responsable
@@ -415,7 +391,6 @@
               </div>
             </div>
 
-            <!-- Role Details -->
             <div class="space-y-1">
               <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
                 Rol / Objeto Afectado
@@ -430,7 +405,6 @@
               </div>
             </div>
 
-            <!-- Client IP -->
             <div class="space-y-1">
               <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
                 Dirección IP de Origen
@@ -440,7 +414,6 @@
               </p>
             </div>
 
-            <!-- Action Code -->
             <div class="space-y-1">
               <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
                 Código de Operación y Estado
@@ -463,7 +436,6 @@
             </div>
           </div>
 
-          <!-- HMAC-SHA256 Integrity Metadata -->
           <div
             v-if="selectedLog.hash || selectedLog.sequenceNumber"
             class="app-card p-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50/40 dark:bg-gray-800/40 space-y-1.5 text-[11px] font-mono"
@@ -482,7 +454,6 @@
             </p>
           </div>
 
-          <!-- Description / Details -->
           <div class="space-y-2">
             <div class="flex items-center gap-2">
               <div class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></div>

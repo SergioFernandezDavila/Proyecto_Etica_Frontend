@@ -3,7 +3,6 @@
     class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
   >
     <div class="max-w-7xl mx-auto space-y-6">
-      <!-- Header -->
       <div
         class="flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
@@ -17,7 +16,6 @@
         </div>
       </div>
 
-      <!-- Filters Card -->
       <div class="app-card rounded-xl overflow-hidden transition-colors">
         <div class="p-6">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
@@ -52,7 +50,6 @@
         </div>
       </div>
 
-      <!-- Loading State -->
       <div
         v-if="loading"
         class="flex flex-col items-center justify-center py-20"
@@ -61,12 +58,10 @@
         <p class="mt-4 text-secondary">{{ t('common.loading') }}</p>
       </div>
 
-      <!-- Error State -->
       <fwb-alert v-else-if="error" type="danger" closable @close="error = ''">
         {{ error }}
       </fwb-alert>
 
-      <!-- Empty State -->
       <div
         v-else-if="!rankingData?.ranking?.length"
         class="bg-white dark:bg-gray-800 rounded-xl p-12 text-center border border-gray-200 dark:border-gray-700 shadow-sm"
@@ -82,11 +77,8 @@
         </p>
       </div>
 
-      <!-- Ranking Content -->
       <div v-else class="space-y-6">
-        <!-- Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Total Closed Sales -->
           <div
             class="app-card rounded-xl overflow-hidden hover:shadow-md transition-shadow"
           >
@@ -111,7 +103,6 @@
             </div>
           </div>
 
-          <!-- Total Agents -->
           <div
             class="app-card rounded-xl overflow-hidden hover:shadow-md transition-shadow"
           >
@@ -136,7 +127,6 @@
             </div>
           </div>
 
-          <!-- Top Agent -->
           <div
             class="app-card rounded-xl overflow-hidden hover:shadow-md transition-shadow"
           >
@@ -159,7 +149,6 @@
             </div>
           </div>
 
-          <!-- Average Sales -->
           <div
             class="app-card rounded-xl overflow-hidden hover:shadow-md transition-shadow"
           >
@@ -183,7 +172,6 @@
           </div>
         </div>
 
-        <!-- Ranking Table -->
         <div class="app-card rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-secondary">
@@ -212,7 +200,6 @@
                   :class="getRowClass(item.position)"
                   class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >
-                  <!-- Position -->
                   <td class="px-6 py-4 text-center font-medium">
                     <div class="flex items-center justify-center gap-2">
                       <IconLucideMedal
@@ -226,7 +213,6 @@
                     </div>
                   </td>
 
-                  <!-- Agent Name -->
                   <td class="px-6 py-4 font-medium text-primary">
                     <div class="flex items-center gap-3">
                       <div :class="getAvatarClass(item.position)">
@@ -236,7 +222,6 @@
                     </div>
                   </td>
 
-                  <!-- Sales Count -->
                   <td class="px-6 py-4 text-center">
                     <span
                       class="inline-flex items-center justify-center px-2 py-1 text-xs font-semibold rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 min-w-10"
@@ -245,7 +230,6 @@
                     </span>
                   </td>
 
-                  <!-- Percentage -->
                   <td class="px-6 py-4 text-right">
                     <div class="flex items-center justify-end gap-2">
                       <div
@@ -285,7 +269,6 @@ import type { AgentRankingFilters } from '@/types/ranking';
 const { t } = useI18n();
 const { rankingData, loading, error, fetchRanking } = useAgentRanking();
 
-// Default: last 30 days
 const today = new Date();
 const thirtyDaysAgo = new Date();
 thirtyDaysAgo.setDate(today.getDate() - 30);

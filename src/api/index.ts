@@ -2,9 +2,6 @@ import axios, { type AxiosInstance } from 'axios';
 import type { ApiResponse } from './types';
 import { handleApiError } from './errorHandler';
 
-/**
- * JWT Claims interface for decoded tokens
- */
 export interface JwtClaims {
   sub?: string;
   userId?: string;
@@ -18,9 +15,6 @@ export interface JwtClaims {
   [key: string]: unknown;
 }
 
-/**
- * Parses a JWT token to extract its payload
- */
 export function parseJwt(token: string): JwtClaims | null {
   try {
     const base64Url = token.split('.')[1];
@@ -34,9 +28,6 @@ export function parseJwt(token: string): JwtClaims | null {
 const BASE_URL =
   import.meta.env.VITE_API_GATEWAY_URL || (import.meta.env.DEV ? '' : 'http://localhost:8080');
 
-/**
- * Configures an Axios instance with standard interceptors
- */
 function configureClient(instance: AxiosInstance): AxiosInstance {
   instance.interceptors.request.use((config) => {
     const token = localStorage.getItem('access_token');
@@ -51,7 +42,6 @@ function configureClient(instance: AxiosInstance): AxiosInstance {
       const isBinaryResponse =
         response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer';
 
-      // Standardized API Response Contract handling
       if (
         !isBinaryResponse &&
         response.data &&
@@ -61,7 +51,6 @@ function configureClient(instance: AxiosInstance): AxiosInstance {
         const apiResponse = response.data as ApiResponse<unknown>;
 
         if (!apiResponse.success) {
-          // If success is false, treat it as an error y conservar el status HTTP
           return Promise.reject(
             handleApiError({
               response,
@@ -76,28 +65,23 @@ function configureClient(instance: AxiosInstance): AxiosInstance {
       return response;
     },
     async (error) => {
-      // Parse JSON error bodies returned as blob (e.g. PDF endpoints on 4xx/5xx)
       if (error.response?.data instanceof Blob) {
         try {
           const text = await error.response.data.text();
           const json = JSON.parse(text);
           error.response.data = json;
         } catch {
-          // keep original blob if not JSON
         }
       }
 
-      // Connection / Network Error
       if (!error.response && error.request) {
         console.error('Network Error - Connection refused or lost');
-        // Clear tokens and force logout
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
         localStorage.removeItem('must_change_password');
 
         const standardized = handleApiError(error);
 
-        // Redirect if not already on login
         if (!window.location.pathname.includes('/login')) {
           window.location.href = `/login?error=connection&msg=${encodeURIComponent(standardized.message)}`;
         }
@@ -121,7 +105,6 @@ function configureClient(instance: AxiosInstance): AxiosInstance {
             refreshToken,
           });
 
-          // Handle standardized response for refresh token
           const authData = res.data.success ? res.data.data : res.data;
           const newAccessToken = authData.accessToken;
           const newRefreshToken = authData.refreshToken;
@@ -147,9 +130,6 @@ function configureClient(instance: AxiosInstance): AxiosInstance {
   return instance;
 }
 
-/**
- * Versioned API clients
- */
 export const apiClientV1 = configureClient(
   axios.create({
     baseURL: `${BASE_URL}/api/v1`,
@@ -171,6 +151,5 @@ export const apiClientV7 = configureClient(
   })
 );
 
-// Export v1 as default for backward compatibility
 export { apiClientV1 as apiClient };
 export { apiClientV1 as default };

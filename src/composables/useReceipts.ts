@@ -18,7 +18,6 @@ export function useReceipts(operationId: string) {
   const error = ref<string | null>(null);
   const uploadError = ref<string | null>(null);
 
-  /** Fetches all receipts for the operation. */
   async function loadReceipts() {
     loading.value = true;
     error.value = null;
@@ -32,10 +31,6 @@ export function useReceipts(operationId: string) {
     }
   }
 
-  /**
-   * Validates file on the client side first, then uploads.
-   * Returns true on success, false on error.
-   */
   async function attachReceipt(
     file: File,
     payload: ReceiptUploadPayload
@@ -73,7 +68,6 @@ export function useReceipts(operationId: string) {
     }
   }
 
-  /** Deletes a receipt from the list and from the server. */
   async function deleteReceipt(receiptId: string): Promise<boolean> {
     error.value = null;
     try {
@@ -88,10 +82,6 @@ export function useReceipts(operationId: string) {
     }
   }
 
-  /**
-   * Returns a user-friendly error message if the file is invalid, or null if valid.
-   * Mirrors the backend validation in MinioStorageService.
-   */
   function validateFile(file: File): string | null {
     if (
       !ALLOWED_MIME_TYPES.includes(

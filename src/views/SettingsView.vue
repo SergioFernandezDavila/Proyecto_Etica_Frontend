@@ -1,6 +1,5 @@
 <template>
   <div class="p-6 max-w-4xl mx-auto space-y-8">
-    <!-- Page Header -->
     <div
       class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 dark:border-gray-700/80 pb-6"
     >
@@ -14,7 +13,6 @@
         </p>
       </div>
 
-      <!-- Quick status indicator -->
       <div class="flex items-center gap-2">
         <span
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
@@ -33,7 +31,6 @@
       </div>
     </div>
 
-    <!-- Alert / Toast Messages -->
     <div
       v-if="statusMessage"
       class="p-4 rounded-xl text-sm font-medium flex items-center justify-between shadow-sm transition-all"
@@ -56,7 +53,6 @@
       </button>
     </div>
 
-    <!-- Section 1: User Profile Summary -->
     <div
       class="app-card rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-gray-800"
     >
@@ -103,7 +99,6 @@
       </div>
     </div>
 
-    <!-- Section 2: Privacy and Security (2FA) -->
     <div
       class="app-card rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-gray-800 space-y-6"
     >
@@ -123,7 +118,6 @@
         <div
           class="flex flex-col md:flex-row md:items-center justify-between gap-6 p-5 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-200/80 dark:border-gray-700/60"
         >
-          <!-- Description & Status -->
           <div class="flex items-start gap-4">
             <div
               class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm"
@@ -167,7 +161,6 @@
             </div>
           </div>
 
-          <!-- Actions -->
           <div class="flex-shrink-0">
             <button
               v-if="!twoFactorEnabled"
@@ -193,7 +186,6 @@
       </div>
     </div>
 
-    <!-- Section 3: Password Status -->
     <div
       v-if="passwordStatus"
       class="app-card rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-gray-800 space-y-4"
@@ -254,7 +246,6 @@
       </div>
     </div>
 
-    <!-- Modal 3: Change Password -->
     <fwb-modal v-if="showPasswordModal" @close="closePasswordModal">
       <template #header>
         <div class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -316,7 +307,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Modal 1: Setup 2FA (QR Code & Confirm) -->
     <fwb-modal v-if="showSetupModal" @close="closeSetupModal">
       <template #header>
         <div class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -335,7 +325,6 @@
             ):
           </p>
 
-          <!-- Step 1: Scan QR Code -->
           <div
             class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl border border-gray-200 dark:border-gray-700/60 text-center space-y-3"
           >
@@ -354,7 +343,6 @@
               Generando código QR...
             </div>
 
-            <!-- Manual secret fallback -->
             <div class="pt-2 border-t border-gray-200/60 dark:border-gray-700/60">
               <p class="text-[11px] text-gray-500 dark:text-gray-400">
                 ¿No puedes escanear? Ingresa esta clave secreta manualmente:
@@ -378,7 +366,6 @@
             </div>
           </div>
 
-          <!-- Step 2: Verification Code -->
           <div class="space-y-2">
             <label
               class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider"
@@ -416,7 +403,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Modal 2: Disable 2FA -->
     <fwb-modal v-if="showDisableModal" @close="closeDisableModal">
       <template #header>
         <div class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -480,7 +466,6 @@
   import type { User } from '@/types/user';
   import { FwbModal, FwbButton } from 'flowbite-vue';
 
-  // Icons
   import IconLucideSettings from '~icons/lucide/settings';
   import IconLucideShieldCheck from '~icons/lucide/shield-check';
   import IconLucideUser from '~icons/lucide/user';
@@ -502,12 +487,10 @@
   const actionLoading = ref(false);
   const statusMessage = ref<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Change Password Modal State
   const showPasswordModal = ref(false);
   const pwError = ref('');
   const pwForm = ref({ currentPassword: '', newPassword: '', confirmPassword: '' });
 
-  // Setup Modal State
   const showSetupModal = ref(false);
   const setupData = ref<{ secretKey: string; qrCodeDataUri: string; otpAuthUrl: string } | null>(
     null
@@ -516,7 +499,6 @@
   const setupError = ref('');
   const copied = ref(false);
 
-  // Disable Modal State
   const showDisableModal = ref(false);
   const disableCode = ref('');
   const disableError = ref('');

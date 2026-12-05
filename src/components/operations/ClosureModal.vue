@@ -10,7 +10,6 @@
         <fwb-spinner size="8" />
       </div>
       <div v-else class="space-y-6">
-        <!-- Property Snapshot -->
         <div class="app-card p-3">
           <p class="text-xs text-gray-400 uppercase font-bold">
             {{ t('adminProperties.property') }}
@@ -94,7 +93,6 @@
     </template>
   </fwb-modal>
 
-  <!-- Confirmation Modal -->
   <ConfirmModal
     :show="showConfirmModal"
     :title="t('common.areYouSure')"
@@ -106,7 +104,6 @@
     @confirm="submit"
   />
 
-  <!-- Global Toast -->
   <AppToast
     :show="toast.show"
     :message="toast.message"
@@ -139,7 +136,6 @@ import type {
 import ConfirmModal from '@/components/ui/ConfirmModal.vue';
 import AppToast from '@/components/ui/AppToast.vue';
 
-// Define specialized user types based on global User
 interface Agent extends User {
   userType: 'EMPLOYEE' | 'ADMIN';
   department: string;
@@ -167,7 +163,6 @@ const submitting = ref(false);
 const agents = ref<Agent[]>([]);
 const clients = ref<Client[]>([]);
 
-// UI States
 const showConfirmModal = ref(false);
 const toast = reactive({
   show: false,
@@ -226,7 +221,6 @@ onMounted(async () => {
         user.userType === 'INTERESTED_CLIENT' && user.status === 'ACTIVE'
     ) as Client[];
 
-    // If current user is agent and not admin, force their ID
     const user = authStore.user as UserClaims | null;
     const userId = user?.userId || user?.sub;
     if (!isAdmin.value && userId) {

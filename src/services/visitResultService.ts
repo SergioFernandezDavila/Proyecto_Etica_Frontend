@@ -12,5 +12,5 @@ export async function registerVisitResult(
   _agentId?: string
 ) {
   const response = await api.patch(`/visits/${visitId}/resultado`, payload);
-  return response.data.data; // Devuelve la visita actualizada
+  return response.data.data;
 }

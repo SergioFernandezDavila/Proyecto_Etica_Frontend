@@ -1,17 +1,6 @@
-<!--
-  VisitDetailView.vue
-  Vista de detalle de una visita individual.
-
-  Integrar todos los componentes de reprogramación.
-  Muestra RescheduleButton (solo si CANCELADA) y RescheduledVisitLink.
-  Muestra CancelVisit y ReassignButton (solo si no CANCELADA y es propia).
-
-  Ruta: /visits/:id
--->
 <template>
   <div class="app-page py-8 px-4">
     <div class="max-w-3xl mx-auto space-y-6">
-      <!-- Back link -->
       <RouterLink
         to="/calendar"
         class="inline-flex items-center gap-2 text-sm text-secondary hover:text-gray-800 dark:hover:text-gray-200 transition"
@@ -20,14 +9,12 @@
         {{ t('visitDetail.backToCalendar') }}
       </RouterLink>
 
-      <!-- Loading skeleton -->
       <div v-if="loading" class="app-card p-8 animate-pulse space-y-4">
         <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-1/3"></div>
         <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
         <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-2/3"></div>
       </div>
 
-      <!-- Error -->
       <div
         v-else-if="fetchError"
         class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-2xl p-5 text-red-700 dark:text-red-300 text-sm"
@@ -36,9 +23,7 @@
       </div>
 
       <template v-else-if="visit">
-        <!-- ── Main visit card ─────────────────────────────────────────── -->
         <div class="app-card p-6 space-y-5 transition-colors">
-          <!-- Status badge + title -->
           <div class="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <span
@@ -58,11 +43,9 @@
             </div>
           </div>
 
-          <!-- Visit details grid -->
           <div
             class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gray-100 dark:border-gray-700"
           >
-            <!-- Scheduled date -->
             <div>
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -77,7 +60,6 @@
               </p>
             </div>
 
-            <!-- Property -->
             <div>
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -91,7 +73,6 @@
               </p>
             </div>
 
-            <!-- Property address -->
             <div v-if="visit.propertyAddress">
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -105,7 +86,6 @@
               </p>
             </div>
 
-            <!-- Client -->
             <div>
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -119,7 +99,6 @@
               </p>
             </div>
 
-            <!-- Agent -->
             <div>
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -133,7 +112,6 @@
               </p>
             </div>
 
-            <!-- Visit type -->
             <div>
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -151,7 +129,6 @@
               </p>
             </div>
 
-            <!-- Vehicle -->
             <div v-if="visit.vehicleId">
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -165,7 +142,6 @@
               </p>
             </div>
 
-            <!-- Travel time go -->
             <div v-if="visit.travelTimeGo != null">
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -179,7 +155,6 @@
               </p>
             </div>
 
-            <!-- Travel time back -->
             <div v-if="visit.travelTimeBack != null">
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -193,7 +168,6 @@
               </p>
             </div>
 
-            <!-- Created at -->
             <div v-if="visit.createdAt">
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -207,7 +181,6 @@
               </p>
             </div>
 
-            <!-- Notes (full width) -->
             <div class="sm:col-span-2">
               <p
                 class="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium"
@@ -221,7 +194,6 @@
           </div>
         </div>
 
-        <!-- ── Registrar resultado (solo para visitas PROGRAMADAS/CONFIRMADAS sin resultado) ── -->
         <div
           v-if="
             !visit.resultado &&
@@ -257,7 +229,6 @@
                 </select>
               </div>
 
-              <!-- Mileage field (only if vehicle assigned) -->
               <div v-if="visit.vehicleId">
                 <label
                   class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
@@ -307,7 +278,6 @@
           </form>
         </div>
 
-        <!-- ── Resultado ya registrado (modo lectura) ── -->
         <div
           v-if="visit.resultado"
           class="app-card bg-gray-50/50 dark:bg-gray-800/50 p-5 space-y-2 transition-colors"
@@ -340,7 +310,6 @@
           </div>
         </div>
 
-        <!-- ── Origin visit banner (if rescheduled from another) ──────── -->
         <div
           v-if="visit.originVisitId"
           class="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl px-5 py-4 transition-colors"
@@ -359,21 +328,18 @@
           </RouterLink>
         </div>
 
-        <!-- ── Rescheduled visit link (if this one was rescheduled into a new one) ── -->
         <RescheduledVisitLink
           v-if="visit.status === 'CANCELLED'"
           :visit-id="visit.id"
           :key="refreshKey"
         />
 
-        <!-- ── Actions card ───────────────────────────────────────────── -->
         <div class="app-card p-6 space-y-4 transition-colors">
           <h2 class="text-sm font-bold text-secondary uppercase tracking-wide">
             {{ t('visitDetail.actions') }}
           </h2>
 
           <div class="flex flex-wrap gap-3">
-            <!-- Cancel Visit -->
             <FwbButton
               v-if="visit.status !== 'CANCELLED'"
               @click="showCancelConfirm = true"
@@ -390,7 +356,6 @@
               </div>
             </FwbButton>
 
-            <!-- Reassign -->
             <ReassignButton
               v-if="visit.status !== 'CANCELLED'"
               :visit-id="visit.id"
@@ -398,7 +363,6 @@
               @request-sent="handleReassignmentSent"
             />
 
-            <!-- Reschedule (only CANCELLED) -->
             <RescheduleButton
               v-if="visit.status === 'CANCELLED'"
               :visit="visit"
@@ -409,7 +373,6 @@
       </template>
     </div>
 
-    <!-- Cancel confirmation modal -->
     <FwbModal v-if="showCancelConfirm" @close="showCancelConfirm = false">
       <template #header>
         <span class="text-red-600 dark:text-red-500">
@@ -433,7 +396,6 @@
       </template>
     </FwbModal>
 
-    <!-- Alert toast -->
     <FwbAlert
       v-if="alertMessage"
       :type="alertType"
@@ -466,16 +428,11 @@ import type {
 } from '@/types/reschedule';
 import type { AxiosError } from 'axios';
 
-// ── RESCHEDULE HU — import the new components ─────────────────────────────
 import RescheduleButton from '@/components/visits/reschedule/RescheduleButton.vue';
 import RescheduledVisitLink from '@/components/visits/reschedule/RescheduledVisitLink.vue';
-// ── END RESCHEDULE HU ─────────────────────────────────────────────────────
 
-// ── REASSIGNMENT HU — import reassign button ──────────────────────────────
 import ReassignButton from '@/components/visits/reassignment/ReassignButton.vue';
-// ── END REASSIGNMENT HU ──────────────────────────────────────────────────
 
-// ── Icons ──────────────────────────────────────────────────────────────────
 import IconLucideArrowLeft from '~icons/lucide/arrow-left';
 import IconLucideXCircle from '~icons/lucide/x-circle';
 import IconLucideArrowUpDown from '~icons/lucide/arrow-up-down';
@@ -483,28 +440,24 @@ import IconLucideClipboardCheck from '~icons/lucide/clipboard-check';
 
 const { t } = useI18n();
 
-// ── Route ─────────────────────────────────────────────────────────────────
 const route = useRoute();
 const visitId = route.params.id as string;
 
-// ── Auth ──────────────────────────────────────────────────────────────────
 const authStore = useAuthStore();
 const myAgentId = computed(() => {
   const u = authStore.user as UserClaims | null;
   return (u?.sub || u?.userId || '') as string;
 });
 
-// ── State ─────────────────────────────────────────────────────────────────
 const visit = ref<Visit | null>(null);
 const loading = ref(false);
 const fetchError = ref<string | null>(null);
-const refreshKey = ref(0); // incremented after rescheduling to force RescheduledVisitLink reload
+const refreshKey = ref(0);
 const cancelling = ref(false);
 const showCancelConfirm = ref(false);
 const alertMessage = ref('');
 const alertType = ref<'success' | 'danger' | 'warning' | 'info'>('danger');
 
-// ── State for resultado form ──────────────────────────────────────────────
 const resultadoForm = reactive({
   resultado: 'INTERESADO' as 'INTERESADO' | 'NO_INTERESADO' | 'PENDIENTE',
   observaciones: '',
@@ -518,7 +471,6 @@ interface ApiErrorResponse {
   detail?: string;
 }
 
-// ── Lifecycle ─────────────────────────────────────────────────────────────
 onMounted(loadVisit);
 
 async function loadVisit() {
@@ -536,14 +488,12 @@ async function loadVisit() {
   }
 }
 
-// ── Cancel Visit ──────────────────────────────────────────────────────────
 async function executeCancel() {
   if (!visit.value) return;
   showCancelConfirm.value = false;
   cancelling.value = true;
   try {
     await cancelVisit(visit.value.id, myAgentId.value);
-    // Reload visit to get updated status
     await loadVisit();
     showAlertToast(t('visitDetail.cancelSuccess'), 'success');
   } catch {
@@ -553,19 +503,14 @@ async function executeCancel() {
   }
 }
 
-// ── RESCHEDULE HU — handler called when rescheduling succeeds ────────────
 function onRescheduled(_response: RescheduleResponse) {
-  // Increment refreshKey to force RescheduledVisitLink to re-query the API
   refreshKey.value++;
 }
-// ── END RESCHEDULE HU ─────────────────────────────────────────────────────
 
-// ── Reassignment handler ──────────────────────────────────────────────────
 function handleReassignmentSent() {
   loadVisit();
 }
 
-// ── Submit resultado ──────────────────────────────────────────────────────
 async function submitResultado() {
   if (!visit.value) return;
   submittingResultado.value = true;
@@ -575,9 +520,7 @@ async function submitResultado() {
       resultadoForm as RegisterResultadoPayload,
       myAgentId.value
     );
-    // Actualizar la visita con los nuevos datos
     visit.value = { ...visit.value, ...updated };
-    // Limpiar formulario
     resultadoForm.resultado = 'INTERESADO';
     resultadoForm.observaciones = '';
     resultadoForm.mileage = 0;
@@ -590,7 +533,6 @@ async function submitResultado() {
   }
 }
 
-// ── Helper para mostrar etiqueta del resultado ───────────────────────────
 function getResultadoLabel(resultado: string): string {
   const map: Record<string, string> = {
     INTERESADO: t('visitResult.interesado'),
@@ -600,7 +542,6 @@ function getResultadoLabel(resultado: string): string {
   return map[resultado] || resultado;
 }
 
-// ── Alert toast ───────────────────────────────────────────────────────────
 function showAlertToast(
   msg: string,
   type: 'success' | 'danger' | 'warning' | 'info' = 'danger'
@@ -612,7 +553,6 @@ function showAlertToast(
   }, 4000);
 }
 
-// ── Computed — display helpers ────────────────────────────────────────────
 const statusLabel = computed(() => {
   const map: Record<EventStatus, string> = {
     SCHEDULED: t('rescheduleVisit.scheduledVisit'),

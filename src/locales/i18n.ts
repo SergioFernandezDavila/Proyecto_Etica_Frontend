@@ -1,6 +1,5 @@
 import { createI18n } from 'vue-i18n';
 
-// Import JSON modules
 import esUI from '@/locales/es/ui.json';
 import esNav from '@/locales/es/nav.json';
 import esUsers from '@/locales/es/users.json';
@@ -23,7 +22,6 @@ import enAuth from '@/locales/en/auth.json';
 import enCalendar from '@/locales/en/calendar.json';
 import enProperties from '@/locales/en/properties.json';
 
-// Merge modules
 const es = {
   ...esUI,
   ...esNav,
@@ -120,20 +118,17 @@ const i18n = createI18n({
   },
 });
 
-/** Set language and persist to localStorage */
 export function setLanguage(lang: Language): void {
   localStorage.setItem('language', lang);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (i18n.global.locale as any).value = lang;
 }
 
-/** Get the current active language */
 export function getCurrentLanguage(): Language {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (i18n.global.locale as any).value as Language;
 }
 
-/** Get the locale string for toLocaleString() calls in non-component code */
 export function getLocaleString(): string {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (i18n.global.locale as any).value === 'en' ? 'en-US' : 'es-BO';

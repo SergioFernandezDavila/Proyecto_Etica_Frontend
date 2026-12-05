@@ -11,7 +11,6 @@ export interface AlertConfig {
 
 export const alertService = {
     async getAlertConfig(): Promise<AlertConfig> {
-        // Ruta correcta: /alertas/admin/configuracion-alertas
         const response = await api.get('/alertas/admin/configuracion-alertas');
         return response.data.data;
     },
@@ -22,7 +21,6 @@ export const alertService = {
         anticipationMinutes: number;
         channel: string;
     }): Promise<AlertConfig> {
-        // Ruta correcta: PUT con query params (así lo define el controller)
         const response = await api.put('/alertas/admin/configuracion-alertas', null, { params });
         return response.data.data;
     },

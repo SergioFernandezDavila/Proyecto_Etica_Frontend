@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-4">
-    <!-- Role Info Banner with ABM Actions -->
     <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-400/10 dark:text-blue-400 flex items-center justify-center font-bold">
@@ -33,9 +32,7 @@
         </div>
       </div>
 
-      <!-- ABM & Quick actions for this role -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Edit Role (ABM) -->
         <button
           @click="$emit('editRole', role)"
           class="px-2.5 py-1 text-xs font-medium rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors inline-flex items-center gap-1 cursor-pointer"
@@ -45,7 +42,6 @@
           <span>Editar Rol</span>
         </button>
 
-        <!-- Delete Role (ABM) -->
         <button
           v-if="role.roleType === 'CUSTOM'"
           @click="$emit('deleteRole', role)"
@@ -66,7 +62,6 @@
 
         <div class="h-4 w-px bg-gray-200 dark:bg-gray-700 mx-1 hidden lg:block"></div>
 
-        <!-- Quick Permissions Buttons -->
         <button
           @click="$emit('bulkSetAccessType', role.roleId, 'MAC')"
           class="px-2 py-1 text-xs font-medium rounded bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-900/30 dark:text-purple-300 transition-colors cursor-pointer"
@@ -94,7 +89,6 @@
       </div>
     </div>
 
-    <!-- Modules Table for Current Role (Conceder y Quitar Permisos) -->
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
@@ -123,7 +117,6 @@
               :key="mod.code"
               class="hover:bg-gray-50/80 dark:hover:bg-gray-750 transition-colors"
             >
-              <!-- Module Name & Description -->
               <td class="py-3.5 px-4">
                 <div class="flex items-start gap-2.5">
                   <span class="mt-0.5 p-1.5 rounded-lg bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
@@ -143,7 +136,6 @@
                 </div>
               </td>
 
-              <!-- Access Type Selector (MAC / RBAC / DAC) -->
               <td class="py-3.5 px-4">
                 <div class="space-y-1.5">
                   <div class="inline-flex rounded-lg shadow-2xs border border-gray-200 dark:border-gray-600 p-0.5 bg-gray-50 dark:bg-gray-700">
@@ -170,7 +162,6 @@
                 </div>
               </td>
 
-              <!-- Scope Selector (ANY / OWN / ASSIGNED / MATCHED) -->
               <td class="py-3.5 px-3 text-center">
                 <select
                   :value="getScope(mod.code)"
@@ -185,7 +176,6 @@
                 </select>
               </td>
 
-              <!-- Access Checkboxes (create, read, update, delete) -->
               <td class="py-3.5 px-4">
                 <div class="flex items-center justify-center gap-4">
                   <label
@@ -213,7 +203,6 @@
                 </div>
               </td>
 
-              <!-- Quick Action Buttons for Row -->
               <td class="py-3.5 px-4 text-right">
                 <div class="flex items-center justify-end gap-1.5">
                   <button

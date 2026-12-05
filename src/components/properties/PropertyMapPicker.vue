@@ -44,7 +44,6 @@ import { onMounted, ref, watch } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Fix para iconos
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
@@ -62,7 +61,6 @@ const props = defineProps<{
 
 const emit = defineEmits(['update:modelValue']);
 
-// Estados locales para los inputs
 const localLat = ref<number | null>(props.modelValue.lat);
 const localLng = ref<number | null>(props.modelValue.lng);
 
@@ -93,13 +91,10 @@ onMounted(() => {
   });
 });
 
-// Maneja la escritura manual en los inputs
 function handleManualInput() {
   if (localLat.value !== null && localLng.value !== null) {
-    // Solo actualizamos el marcador si son números válidos
     if (!isNaN(localLat.value) && !isNaN(localLng.value)) {
       updateMarker(localLat.value, localLng.value, true);
-      // Opcional: Centrar el mapa si el usuario escribe
       map.panTo([localLat.value, localLng.value]);
     }
   }
@@ -123,7 +118,6 @@ function updateMarker(lat: number, lng: number, shouldEmit: boolean) {
   }
 }
 
-// Sincronizar si el valor cambia externamente (desde el padre)
 watch(
   () => props.modelValue,
   (newVal) => {

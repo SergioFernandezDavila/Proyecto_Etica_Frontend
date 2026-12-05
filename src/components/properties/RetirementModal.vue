@@ -11,7 +11,6 @@
           {{ t('retirement.subtitle') }}
         </p>
 
-        <!-- Motivo selector -->
         <div>
           <label
             class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -50,7 +49,6 @@
           </p>
         </div>
 
-        <!-- Detalle adicional -->
         <div>
           <label
             class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300"

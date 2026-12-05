@@ -15,7 +15,6 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- MAC Card -->
       <div
         class="p-3.5 bg-white/90 dark:bg-gray-800/90 rounded-xl border border-purple-200/80 dark:border-purple-900/40 shadow-xs"
       >
@@ -36,7 +35,6 @@
         </p>
       </div>
 
-      <!-- RBAC Card -->
       <div
         class="p-3.5 bg-white/90 dark:bg-gray-800/90 rounded-xl border border-blue-200/80 dark:border-blue-900/40 shadow-xs"
       >
@@ -59,7 +57,6 @@
         </p>
       </div>
 
-      <!-- DAC Card -->
       <div
         class="p-3.5 bg-white/90 dark:bg-gray-800/90 rounded-xl border border-amber-200/80 dark:border-amber-900/40 shadow-xs"
       >

@@ -1,4 +1,3 @@
-<!-- components/ui/BaseModal.vue -->
 <template>
   <Teleport to="body">
     <Transition name="modal">
@@ -14,17 +13,14 @@
         <div
           class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6"
         >
-          <!-- Backdrop -->
           <div
             class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity"
           />
 
-          <!-- Modal Panel - Flowbite standard sizing -->
           <div
             class="relative inline-block w-full transform overflow-hidden rounded-xl bg-white dark:bg-gray-800 text-left align-middle shadow-xl transition-all"
             :class="sizeClasses[size]"
           >
-            <!-- Header -->
             <div
               class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-4 py-3 sm:px-6 sm:py-4"
             >
@@ -43,14 +39,12 @@
               </button>
             </div>
 
-            <!-- Body - Standardized spacing -->
             <div class="px-4 py-4 sm:px-6 sm:py-5">
               <slot name="body">
                 <p class="text-secondary">{{ message }}</p>
               </slot>
             </div>
 
-            <!-- Footer - Standardized button spacing -->
             <div
               v-if="$slots.footer"
               class="border-t border-gray-100 dark:border-gray-700 px-4 py-3 sm:px-6 sm:py-4"

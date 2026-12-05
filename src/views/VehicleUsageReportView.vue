@@ -1,7 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto space-y-6">
-      <!-- Header -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 class="text-2xl font-bold text-primary">
@@ -16,7 +15,6 @@
         </fwb-button>
       </div>
 
-      <!-- Filters Card -->
       <div
         class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700"
       >
@@ -65,18 +63,15 @@
         </div>
       </div>
 
-      <!-- Loading State -->
       <div v-if="loading" class="flex flex-col items-center justify-center py-20">
         <fwb-spinner size="12" />
         <p class="mt-4 text-secondary">{{ t('common.loading') }}</p>
       </div>
 
-      <!-- Error State -->
       <fwb-alert v-else-if="error" type="danger" closable @close="error = ''">
         {{ error }}
       </fwb-alert>
 
-      <!-- Empty State -->
       <div
         v-else-if="!reportData?.vehicles?.length"
         class="bg-white dark:bg-gray-800 rounded-xl p-12 text-center border border-gray-200 dark:border-gray-700 shadow-sm"
@@ -94,9 +89,7 @@
         </p>
       </div>
 
-      <!-- Report Content -->
       <div v-else class="space-y-6">
-        <!-- Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div
             class="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700"
@@ -143,7 +136,6 @@
           </div>
         </div>
 
-        <!-- Report Table -->
         <div
           class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden"
         >
@@ -212,7 +204,6 @@
                       </fwb-button>
                     </td>
                   </tr>
-                  <!-- Details Row -->
                   <tr
                     v-if="expandedVehicle === vehicle.vehicleId"
                     class="bg-gray-50/50 dark:bg-gray-800/50"
@@ -278,7 +269,6 @@
   const allVehicles = ref<Vehicle[]>([]);
   const expandedVehicle = ref<string | null>(null);
 
-  // Default: current month
   const today = new Date();
   const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 

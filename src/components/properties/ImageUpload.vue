@@ -119,7 +119,6 @@
       </div>
     </div>
 
-    <!-- Global Toast -->
     <AppToast
       :show="toast.show"
       :message="toast.message"
@@ -156,7 +155,6 @@ const reorderMode = ref(false);
 const reorderImages = ref<ImageResponse[]>([]);
 let dragStartIndex = -1;
 
-// UI States
 const toast = reactive({
   show: false,
   message: '',
@@ -165,9 +163,6 @@ const toast = reactive({
 
 const canReorder = computed(() => uploadedImages.value.length > 1);
 
-/**
- * Carga las imágenes completas (objetos con ID) desde el servidor.
- */
 const loadImages = async () => {
   try {
     const images = await propertyService.getPropertyImages(props.propertyId);
@@ -195,7 +190,7 @@ const handleDrop = (e: DragEvent) => {
   uploadFiles(files);
 };
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const uploadFiles = async (files: File[]) => {
   const invalidFormatFiles = files.filter((f) => !f.type.startsWith('image/'));
@@ -254,9 +249,6 @@ const uploadFiles = async (files: File[]) => {
   }
 };
 
-/**
- * Elimina la imagen usando su ID único.
- */
 const removeImage = async (imageId: string, index: number) => {
   if (!confirm(t('imageUpload.confirmDelete'))) return;
 

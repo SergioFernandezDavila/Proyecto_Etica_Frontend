@@ -255,7 +255,6 @@ const loadClients = async () => {
     const u = authStore.user as UserClaims | null;
     const agentId = u?.sub || u?.userId;
 
-    // Filter for clients assigned to this agent
     const filteredBase = baseUsers.filter((u: User) => {
       return (
         u.userType === 'INTERESTED_CLIENT' &&
@@ -263,7 +262,6 @@ const loadClients = async () => {
       );
     });
 
-    // Lazy load profile details
     clients.value = await Promise.all(
       filteredBase.map(async (u: User) => {
         try {
@@ -335,7 +333,6 @@ const handleSubmit = async (formData: Record<string, unknown>) => {
       };
       await personService.updateClientForAgent(clientVal.id as string, payload);
 
-      // Actualizar objeto de preferencias para el motor de sugerencias
       const hasPrefs =
         payload.preferredZones ||
         payload.minRooms !== undefined ||
@@ -375,13 +372,11 @@ const handleSubmit = async (formData: Record<string, unknown>) => {
         assignedAgentId: agentId,
       });
       showToast(t('users.view.userCreated'));
-      // Note: Preferences will be saved on the next edit when personId is available
     }
     await loadClients();
     closeModal();
   } catch (e) {
     console.error('Error in handleSubmit:', e);
-    // Solo mostrar error si no es un 404 de preferencias (que es común en creación asíncrona)
     const errorMsg = handleApiError(e).message;
     if (!errorMsg.includes('not found')) {
       showToast(errorMsg, 'error');

@@ -1,9 +1,6 @@
 import { z } from 'zod';
 import i18n from '@/locales/i18n';
 
-/**
- * Base user form validation schema (core fields always required)
- */
 export const baseUserSchema = z.object({
   firstName: z
     .string()
@@ -28,9 +25,6 @@ export const baseUserSchema = z.object({
   maxPrice: z.number().nullable().optional(),
 });
 
-/**
- * Employee-specific fields (required when userType is EMPLOYEE)
- */
 export const employeeFields = z.object({
   department: z
     .string()
@@ -57,9 +51,6 @@ export const employeeFields = z.object({
     ),
 });
 
-/**
- * Owner-specific fields (required when userType is OWNER)
- */
 export const ownerFields = z.object({
   taxId: z
     .string()
@@ -70,9 +61,6 @@ export const ownerFields = z.object({
     .regex(/^\d{7,10}$/, i18n.global.t('validation.taxIdDigits')),
 });
 
-/**
- * Client preferences (all optional)
- */
 export const clientPreferencesSchema = z.object({
   preferredContactMethod: z.enum(['EMAIL', 'PHONE', 'WHATSAPP']).optional(),
   budget: z.union([z.string(), z.number()]).optional(),
@@ -91,9 +79,6 @@ export const clientPreferencesSchema = z.object({
     ),
 });
 
-/**
- * Complete user schema with conditional validation using superRefine
- */
 export const userSchema = baseUserSchema
   .extend({
     department: z.string().optional(),

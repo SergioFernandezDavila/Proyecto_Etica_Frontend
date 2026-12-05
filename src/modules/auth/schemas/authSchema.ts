@@ -3,9 +3,6 @@ import i18n from '@/locales/i18n';
 
 const { t } = i18n.global;
 
-/**
- * Login form validation schema
- */
 export const loginSchema = z.object({
   email: z
     .string()
@@ -16,9 +13,6 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
-/**
- * Change password validation schema
- */
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, t('validation.currentPasswordRequired')),

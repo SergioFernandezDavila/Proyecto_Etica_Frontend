@@ -1,6 +1,5 @@
 <template>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-    <!-- Header Section -->
     <div
       class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 transition-colors"
     >
@@ -18,12 +17,9 @@
       </div>
     </div>
 
-    <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
-      <!-- Filters Card -->
       <div class="app-card rounded-xl overflow-hidden transition-colors">
         <div class="p-6 space-y-6">
-          <!-- Filter Fields Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="sm:col-span-2">
               <fwb-input
@@ -54,11 +50,9 @@
             </div>
           </div>
 
-          <!-- Range Filters (Price & M2) -->
           <div
             class="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-4 border-t border-gray-100 dark:border-gray-700"
           >
-            <!-- Price Range -->
             <div class="space-y-3">
               <div class="flex justify-between items-center">
                 <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -90,7 +84,6 @@
               </div>
             </div>
 
-            <!-- M2 Range -->
             <div class="space-y-3">
               <div class="flex justify-between items-center">
                 <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -123,7 +116,6 @@
             </div>
           </div>
 
-          <!-- Actions -->
           <div class="flex justify-end gap-3 pt-4">
             <fwb-button
               color="alternative"
@@ -143,19 +135,15 @@
         </div>
       </div>
 
-      <!-- Loading State -->
       <div v-if="loading" class="flex justify-center py-20">
         <fwb-spinner size="12" />
       </div>
 
-      <!-- Error State -->
       <fwb-alert v-else-if="error" type="danger" class="text-center" closable @close="error = ''">
         {{ error }}
       </fwb-alert>
 
-      <!-- Properties Grid -->
       <template v-else>
-        <!-- Empty State -->
         <div
           v-if="properties.length === 0"
           class="text-center py-20 bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 transition-colors"
@@ -163,7 +151,6 @@
           <p class="text-secondary">{{ t('clientProperties.emptyText') }}</p>
         </div>
 
-        <!-- Properties Cards -->
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div
             v-for="property in properties"
@@ -171,9 +158,7 @@
             @click="openPropertyModal(property)"
             class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer border border-gray-200 dark:border-gray-700 overflow-hidden group"
           >
-            <!-- Image Container -->
             <div class="relative h-56 bg-gray-100 dark:bg-gray-700 overflow-hidden">
-              <!-- Operation Type Badge -->
               <div class="absolute top-3 left-3 z-10">
                 <span
                   :class="{
@@ -194,7 +179,6 @@
                 </span>
               </div>
 
-              <!-- Favorite Button -->
               <button
                 @click.stop="toggleFavorite(property.id)"
                 class="absolute top-3 right-3 z-10 w-8 h-8 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -208,14 +192,12 @@
                 </span>
               </button>
 
-              <!-- Mini Carousel inside the Card -->
               <div v-if="property.imageUrls?.length" class="relative w-full h-full group/carousel">
                 <img
                   :src="property.imageUrls[activeImageIndices[property.id] || 0]"
                   :alt="property.title"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <!-- Prev/Next Buttons -->
                 <button
                   v-if="property.imageUrls.length > 1"
                   @click.stop="prevCardImage(property.id, property.imageUrls.length)"
@@ -231,7 +213,6 @@
                   <IconLucideChevronRight class="w-5 h-5" />
                 </button>
 
-                <!-- Dots Indicator -->
                 <div
                   v-if="property.imageUrls.length > 1"
                   class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-20"
@@ -251,16 +232,13 @@
               </div>
             </div>
 
-            <!-- Property Content -->
             <div class="p-5 flex flex-col">
-              <!-- Title -->
               <div class="flex justify-between items-start gap-2 mb-3">
                 <h3 class="text-xl font-bold text-primary leading-tight line-clamp-2 flex-1">
                   {{ property.title }}
                 </h3>
               </div>
 
-              <!-- Location -->
               <div class="space-y-1 mb-4">
                 <div class="flex items-start gap-1.5 text-sm text-gray-600 dark:text-gray-400">
                   <span class="text-base mt-0.5">📍</span>
@@ -277,7 +255,6 @@
                 </div>
               </div>
 
-              <!-- Property Specs -->
               <div class="flex flex-wrap gap-2 mb-6">
                 <span
                   class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg"
@@ -299,7 +276,6 @@
                 </span>
               </div>
 
-              <!-- Price and Action -->
               <div
                 class="flex items-end justify-between mt-auto pt-4 border-t border-gray-100 dark:border-gray-700"
               >
@@ -334,7 +310,6 @@
           </div>
         </div>
 
-        <!-- Pagination -->
         <div v-if="!loading && totalPages > 1" class="pt-4">
           <Pagination
             v-model:current-page="filters.page"
@@ -347,7 +322,6 @@
       </template>
     </main>
 
-    <!-- Property Details Modal -->
     <property-details-modal
       v-if="selectedProperty"
       :show="!!selectedProperty"
@@ -357,7 +331,6 @@
       @schedule-visit="handleScheduleVisit"
     />
 
-    <!-- Visit Request Modal -->
     <fwb-modal v-if="showRequestModal" @close="closeRequestModal" size="xl">
       <template #header>
         <div class="flex items-center gap-3">
@@ -463,7 +436,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Toast Notifications -->
     <Transition
       enter-active-class="transform transition duration-300 ease-out"
       enter-from-class="translate-y-2 opacity-0"
@@ -531,7 +503,6 @@
   import PropertyDetailsModal from '@/components/properties/PropertyDetailsModal.vue';
   import Pagination from '@/components/ui/Pagination.vue';
 
-  // Types
   interface Filters {
     title: string;
     type: string;
@@ -560,7 +531,6 @@
   const router = useRouter();
   const authStore = useAuthStore();
 
-  // Carousel State for Cards
   const activeImageIndices = ref<Record<string, number>>({});
 
   const nextCardImage = (propertyId: string, length: number) => {
@@ -573,7 +543,6 @@
     activeImageIndices.value[propertyId] = (current - 1 + length) % length;
   };
 
-  // State
   const properties = ref<Property[]>([]);
   const loading = ref<boolean>(true);
   const error = ref<string>('');
@@ -591,7 +560,6 @@
   const errorMessage = ref<string>('');
   let successTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // Filters
   const filters = ref<Filters>({
     title: (route.query.title as string) || '',
     type: (route.query.type as string) || '',
@@ -608,7 +576,6 @@
     pageSize: route.query.pageSize ? Number(route.query.pageSize) : 12,
   });
 
-  // Computed
   const myClientId = computed<string>(
     () => (authStore.user?.sub || authStore.user?.userId || 'ANONYMOUS') as string
   );
@@ -647,7 +614,6 @@
     { value: 'Las Palmas', name: 'Las Palmas' },
   ]);
 
-  // Form setup
   const {
     defineField,
     handleSubmit: onRequestSubmit,
@@ -664,7 +630,6 @@
   const [alternativeDateTime] = defineField('alternativeDateTime');
   const [message] = defineField('message');
 
-  // Methods
   const getOpTypeBadge = (type?: string): string => {
     if (type === 'VENTA') return 'indigo';
     if (type === 'ALQUILER') return 'green';
@@ -731,7 +696,6 @@
 
       await loadAgentNames(properties.value);
 
-      // Update URL query params without triggering navigation, preserving selectedId if present
       const query: Record<string, string> = {};
       if (route.query.selectedId) {
         query.selectedId = route.query.selectedId as string;
@@ -820,7 +784,6 @@
         }, 2000);
       }
     } catch (err: unknown) {
-      // Revert on error
       if (wasFavorite) {
         favorites.value.add(propertyId);
       } else {
@@ -926,7 +889,6 @@
     }
   );
 
-  // Watchers
   watch(
     () => filters.value.pageSize,
     () => {
@@ -955,7 +917,6 @@
     { immediate: true }
   );
 
-  // Lifecycle
   onMounted(async () => {
     await loadProperties();
     loadFavorites();

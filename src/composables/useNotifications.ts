@@ -7,7 +7,6 @@ export function useNotifications() {
   const loading = ref(false);
   const error = ref<string | null>(null);
 
-  // Paginación y filtros
   const page = ref(0);
   const pageSize = ref(10);
   const total = ref(0);
@@ -20,7 +19,6 @@ export function useNotifications() {
     toDate: undefined as string | undefined,
   });
 
-  // Contador de no leídas (se puede obtener por separado, pero también se puede calcular)
   const unreadCount = ref(0);
 
   const loadUnreadCount = async () => {
@@ -81,7 +79,6 @@ export function useNotifications() {
     }
   };
 
-  // Actualizar cuando cambien paginación o filtros
   watch(
     [
       page,

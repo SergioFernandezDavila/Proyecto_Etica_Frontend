@@ -1,9 +1,6 @@
 import { z } from 'zod';
 import i18n from '@/locales/i18n';
 
-/**
- * Property form validation schema
- */
 export const propertySchema = z.object({
   title: z
     .string()
@@ -33,9 +30,6 @@ export const propertySchema = z.object({
 
 export type PropertyFormValues = z.infer<typeof propertySchema>;
 
-/**
- * Property filters schema (for search/filter forms)
- */
 export const propertyFiltersSchema = z.object({
   operationType: z.enum(['VENTA', 'ALQUILER', 'ANTICRETICO']).optional(),
   type: z.string().optional(),

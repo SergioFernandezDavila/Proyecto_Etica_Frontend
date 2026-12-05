@@ -23,7 +23,6 @@
 
     <template #body>
       <form @submit.prevent="handleUpdateRole" class="space-y-4">
-        <!-- Code (Readonly) -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Código del Rol (No modificable)
@@ -35,7 +34,6 @@
           />
         </div>
 
-        <!-- Name -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Nombre Visible *
@@ -48,7 +46,6 @@
           />
         </div>
 
-        <!-- Description -->
         <div>
           <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
             Descripción del Rol *
@@ -61,7 +58,6 @@
           ></textarea>
         </div>
 
-        <!-- Active Checkbox -->
         <div class="flex items-center gap-2 pt-1">
           <input
             id="edit-role-active"

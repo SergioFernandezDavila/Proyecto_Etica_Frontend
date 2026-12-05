@@ -173,7 +173,7 @@ const totalsByCurrency = computed(() => {
 
 function onUploaded() {
   showUploader.value = false;
-  loadReceipts(); // Refresh list after upload
+  loadReceipts();
   showToast();
 }
 

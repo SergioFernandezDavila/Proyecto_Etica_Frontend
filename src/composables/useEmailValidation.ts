@@ -5,10 +5,6 @@ import i18n from '@/locales/i18n';
 
 const { t } = i18n.global;
 
-/**
- * Composable for email uniqueness validation
- * Can be used alongside VeeValidate/Zod for async email checking
- */
 export function useEmailValidation() {
   const emailFormatError = ref('');
   const emailDuplicateError = ref('');

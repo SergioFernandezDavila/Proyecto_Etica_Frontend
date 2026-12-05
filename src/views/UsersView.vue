@@ -320,7 +320,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Modal Bloquear Usuario -->
     <fwb-modal v-if="showBlockModal" @close="cancelBlock">
       <template #header>
         <div class="text-lg font-bold text-red-600 dark:text-red-400">Bloquear Usuario</div>
@@ -355,7 +354,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Modal Asignar Roles a Usuario -->
     <fwb-modal v-if="showAssignRolesModal" @close="showAssignRolesModal = false" size="md">
       <template #header>
         <div>
@@ -493,7 +491,6 @@
     fetchUserProfile,
   } = useUsers();
 
-  // Initialize status filter
   statusFilter.value = 'ALL';
 
   const showModal = ref(false);
@@ -781,7 +778,6 @@
     }
   };
 
-  // --- Asignación de Roles ---
   const openAssignRolesModal = (user: UserRecord) => {
     userToAssignRoles.value = user;
     selectedUserRoleIds.value = [...(user.primaryRoleIds || [])];

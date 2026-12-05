@@ -2,9 +2,6 @@ import Swal from 'sweetalert2';
 import i18n from '@/locales/i18n';
 import type { ApiError } from './types';
 
-/**
- * Standardized error object returned by the API client
- */
 export interface AppError {
   message: string;
   isNetworkError: boolean;
@@ -13,9 +10,6 @@ export interface AppError {
   errors?: ApiError[];
 }
 
-/**
- * Mapeo de títulos y mensajes según el código de estado HTTP
- */
 function getHttpErrorInfo(status?: number): {
   title: string;
   defaultReason: string;
@@ -70,13 +64,9 @@ function getHttpErrorInfo(status?: number): {
   }
 }
 
-/**
- * Muestra un SweetAlert únicamente para errores del tipo 403, 404, 409 y familia 5xx
- */
 export function showHttpErrorAlert(appError: AppError): void {
   const status = appError.status;
 
-  // Filtrar: solo mostrar para 403, 404, 409 y familia 500+ (500, 502, 503, 504, etc.)
   const shouldAlert =
     status === 403 || status === 404 || status === 409 || (status !== undefined && status >= 500);
 
@@ -87,7 +77,6 @@ export function showHttpErrorAlert(appError: AppError): void {
   const { title, defaultReason } = getHttpErrorInfo(status);
   const mainMessage = appError.message || defaultReason;
 
-  // Construir detalle si el backend retornó errores de campo en errors: [...]
   let detailsHtml = '';
   if (appError.errors && appError.errors.length > 0) {
     const listItems = appError.errors
@@ -129,9 +118,6 @@ function escapeHtml(text: string): string {
   return div.innerHTML;
 }
 
-/**
- * Normaliza cualquier error y dispara la alerta cuando corresponde
- */
 export function handleApiError(error: unknown): AppError {
   const { t } = i18n.global;
 
@@ -147,7 +133,6 @@ export function handleApiError(error: unknown): AppError {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const err = error as any;
 
-  // 1. Connection / Network errors
   if (!err.response && err.request) {
     const appError: AppError = {
       message: t('common.connectionError') || 'No connection to server',
@@ -157,7 +142,6 @@ export function handleApiError(error: unknown): AppError {
     return appError;
   }
 
-  // 2. Standardized Backend Errors (ApiResponse structure con success: false)
   if (err.isApiError) {
     const appError: AppError = {
       message: err.message,
@@ -170,7 +154,6 @@ export function handleApiError(error: unknown): AppError {
     return appError;
   }
 
-  // 3. Axios Response Errors (4xx, 5xx lanzados por Axios)
   if (err.response?.data) {
     const data = err.response.data;
     const appError: AppError = {
@@ -184,7 +167,6 @@ export function handleApiError(error: unknown): AppError {
     return appError;
   }
 
-  // 4. Fallback genérico
   const appError: AppError = {
     message: err.message || t('common.error'),
     isNetworkError: false,

@@ -37,7 +37,6 @@ export function useUsers() {
         statusFilter.value === 'ALL' ? undefined : statusFilter.value,
         query
       );
-      // response is ApiResponse<User[]>
       users.value = (response.data || []) as EnrichedUser[];
       const meta = response.meta;
 
@@ -80,7 +79,6 @@ export function useUsers() {
     try {
       await userService.updateUser(id, payload);
 
-      // Sincronizar preferencias si es un cliente buscador
       const hasPrefs =
         payload.preferredZones ||
         payload.minRooms !== undefined ||

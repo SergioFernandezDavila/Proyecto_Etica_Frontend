@@ -3,9 +3,6 @@ import i18n from '@/locales/i18n';
 
 const { t } = i18n.global;
 
-/**
- * Visit creation form validation schema
- */
 export const visitSchema = z.object({
   propertyId: z
     .string()
@@ -19,9 +16,6 @@ export const visitSchema = z.object({
 
 export type VisitFormValues = z.infer<typeof visitSchema>;
 
-/**
- * Client visit request form validation schema
- */
 export const visitRequestSchema = z.object({
   propertyId: z
     .string()

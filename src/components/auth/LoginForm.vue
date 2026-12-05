@@ -41,7 +41,6 @@
         </a>
       </div>
 
-      <!-- reCAPTCHA v2 widget -->
       <div class="flex justify-center">
         <div ref="recaptchaContainer" class="g-recaptcha" :data-sitekey="siteKey"></div>
       </div>
@@ -81,7 +80,6 @@
   const recaptchaContainer = ref<HTMLElement | null>(null);
   const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
 
-  // Declare grecaptcha on the global window object
   declare global {
     interface Window {
       grecaptcha: {
@@ -131,7 +129,6 @@
   });
 
   onUnmounted(() => {
-    // Clean up the global callback to avoid memory leaks
     window.onRecaptchaLoaded;
   });
 
@@ -148,7 +145,6 @@
       password: password.value,
       recaptchaToken: recaptchaToken.value,
     });
-    // Reset captcha after submission attempt
     resetRecaptcha();
   };
 </script>

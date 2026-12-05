@@ -21,7 +21,6 @@
         </button>
       </div>
 
-      <!-- Filtros -->
       <div
         class="app-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
@@ -70,7 +69,6 @@
         </div>
       </div>
 
-      <!-- Lista de notificaciones -->
       <div v-if="loading" class="space-y-3">
         <div v-for="i in 3" :key="i" class="app-card p-4 animate-pulse">
           <div class="flex gap-3">
@@ -151,7 +149,6 @@
         </div>
       </div>
 
-      <!-- Paginación -->
       <Pagination
         v-if="!loading && totalPages > 1"
         v-model:current-page="page"
@@ -192,7 +189,6 @@ const handleNotificationClick = async (notif: InAppNotification) => {
   if (!notif.readStatus) {
     await markAsRead(notif.id);
   }
-  // Redirigir según tipo si se desea
 };
 
 const handleMarkAllRead = async () => {
@@ -211,7 +207,6 @@ const getInteractionTypeLabel = (type: string) => {
   return labels[type] || type;
 };
 
-// Escuchar cambios en filtros y paginación
 watch(
   [
     page,

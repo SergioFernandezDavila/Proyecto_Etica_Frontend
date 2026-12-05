@@ -1,6 +1,5 @@
 <template>
   <form @submit.prevent="submit" class="space-y-6">
-    <!-- Información Principal -->
     <div
       class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
     >
@@ -67,7 +66,6 @@
       </div>
     </div>
 
-    <!-- Ubicación -->
     <div
       class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
     >
@@ -94,7 +92,6 @@
       </div>
     </div>
 
-    <!-- Características -->
     <div
       class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
     >
@@ -119,7 +116,6 @@
       </div>
     </div>
 
-    <!-- Asignación -->
     <div
       class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
     >
@@ -135,7 +131,6 @@
       </div>
     </div>
 
-    <!-- Galería de Imágenes -->
     <div
       class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
     >
@@ -157,7 +152,6 @@
       </div>
     </div>
 
-    <!-- Ubicación Geográfica -->
     <div
       v-if="props.propertyId"
       class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
@@ -182,7 +176,6 @@
       <PropertyMapPicker v-model="locationModel" />
     </div>
 
-    <!-- Acciones -->
     <div class="flex justify-end space-x-3 pt-4">
       <fwb-button color="alternative" @click="$emit('cancel')">
         {{ t('common.cancel') }}
@@ -192,7 +185,6 @@
       </fwb-button>
     </div>
 
-    <!-- Global Toast -->
     <AppToast
       :show="toast.show"
       :message="toast.message"
@@ -241,7 +233,6 @@ const emit = defineEmits(['submit', 'cancel', 'location-updated']);
 const owners = ref<OwnerUser[]>([]);
 const authStore = useAuthStore();
 
-// UI States
 const toast = reactive({
   show: false,
   message: '',

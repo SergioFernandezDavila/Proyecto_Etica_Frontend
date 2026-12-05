@@ -271,7 +271,6 @@
       <p class="text-gray-500 text-sm">{{ t('audit.noRecords') }}</p>
     </div>
 
-    <!-- Details Modal -->
     <fwb-modal v-if="selectedLog" @close="selectedLog = null" size="xl">
       <template #header>
         <div class="flex items-center gap-3">

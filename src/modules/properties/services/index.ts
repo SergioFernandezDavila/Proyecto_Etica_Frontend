@@ -1,6 +1,3 @@
-/**
- * Properties Module Services
- */
 
 export { propertyService } from './propertyService';
 export type {

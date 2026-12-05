@@ -3,7 +3,6 @@
     class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
   >
     <div class="max-w-7xl mx-auto space-y-6">
-      <!-- Header -->
       <div>
         <h1 class="text-2xl font-bold text-primary">
           {{ t('reports.propertyVisitReportTitle') }}
@@ -13,11 +12,9 @@
         </p>
       </div>
 
-      <!-- Period Selector -->
       <div class="app-card rounded-xl overflow-hidden transition-colors">
         <div class="p-6">
           <div class="flex flex-col sm:flex-row gap-4 items-end">
-            <!-- Month -->
             <div class="flex-1">
               <label
                 class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -39,7 +36,6 @@
               </select>
             </div>
 
-            <!-- Year -->
             <div class="flex-1">
               <label
                 class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -60,7 +56,6 @@
         </div>
       </div>
 
-      <!-- Loading State -->
       <div
         v-if="loading"
         class="flex flex-col items-center justify-center py-20"
@@ -69,12 +64,10 @@
         <p class="mt-4 text-secondary">{{ t('common.loading') }}</p>
       </div>
 
-      <!-- Error State -->
       <fwb-alert v-else-if="error" type="danger" closable @close="error = null">
         {{ error }}
       </fwb-alert>
 
-      <!-- Empty State -->
       <div
         v-else-if="reportData !== null && reportData.rankings.length === 0"
         class="bg-white dark:bg-gray-800 rounded-xl p-12 text-center border border-gray-200 dark:border-gray-700 shadow-sm"
@@ -90,14 +83,11 @@
         </p>
       </div>
 
-      <!-- Report Content -->
       <div
         v-else-if="reportData && reportData.rankings.length > 0"
         class="space-y-6"
       >
-        <!-- Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Total Properties -->
           <div
             class="app-card rounded-xl overflow-hidden hover:shadow-md transition-shadow"
           >
@@ -122,7 +112,6 @@
             </div>
           </div>
 
-          <!-- Top Property -->
           <div
             class="app-card rounded-xl overflow-hidden hover:shadow-md transition-shadow"
           >
@@ -151,7 +140,6 @@
           </div>
         </div>
 
-        <!-- Ranking Table -->
         <div class="app-card rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-secondary">
@@ -183,7 +171,6 @@
                   :class="getRowClass(item.rank)"
                   class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >
-                  <!-- Rank -->
                   <td class="px-6 py-4 text-center font-medium">
                     <div class="flex items-center justify-center gap-1">
                       <span
@@ -201,17 +188,14 @@
                     </div>
                   </td>
 
-                  <!-- Property Name -->
                   <td class="px-6 py-4 font-medium text-primary">
                     {{ item.propertyName || '-' }}
                   </td>
 
-                  <!-- Address -->
                   <td class="px-6 py-4 text-secondary">
                     {{ item.propertyAddress || '-' }}
                   </td>
 
-                  <!-- Visit Count -->
                   <td class="px-6 py-4 text-center">
                     <span
                       class="inline-flex items-center justify-center px-3 py-1 text-xs font-semibold rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 min-w-10"
@@ -220,7 +204,6 @@
                     </span>
                   </td>
 
-                  <!-- Agent -->
                   <td class="px-6 py-4 text-secondary">
                     {{ item.agentName || '-' }}
                   </td>

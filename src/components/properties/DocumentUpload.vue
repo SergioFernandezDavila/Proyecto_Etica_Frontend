@@ -209,7 +209,6 @@
       </template>
     </fwb-modal>
 
-    <!-- Global Toast -->
     <AppToast
       :show="toast.show"
       :message="toast.message"
@@ -247,7 +246,6 @@ const uploading = ref(false);
 const showPermissionModal = ref(false);
 const selectedDoc = ref<DocumentResponse | null>(null);
 
-// UI States
 const toast = reactive({
   show: false,
   message: '',

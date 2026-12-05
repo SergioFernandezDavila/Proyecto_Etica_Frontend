@@ -11,7 +11,6 @@
       {{ errorMessage }}
     </div>
 
-    <!-- Step 2: 2FA Verification Card -->
     <div
       v-if="showTwoFactorStep && !showChangePassword"
       class="w-full max-w-md p-8 bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700/80 space-y-6"
@@ -65,7 +64,6 @@
       </form>
     </div>
 
-    <!-- Step 1: Normal Login Form -->
     <login-form v-else-if="!showChangePassword" @submit="handleLogin" />
 
     <fwb-modal v-if="showChangePassword" @close="handleCancelChange">
@@ -135,7 +133,6 @@
 
   const errorMessage = ref('');
 
-  // 2FA state
   const showTwoFactorStep = ref(false);
   const preAuthToken = ref('');
   const twoFactorCode = ref('');

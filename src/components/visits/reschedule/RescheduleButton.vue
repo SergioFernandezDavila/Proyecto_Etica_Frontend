@@ -1,18 +1,4 @@
 <template>
-  <!--
-    RescheduleButton.vue
-    Botón "Reprogramar" visible únicamente cuando la visita está en estado CANCELADA.
-    Al hacer clic abre el RescheduleModal.
-
-    Mostrar botón "Reprogramar" en la vista de detalle
-    de visitas con estado `cancelada`.
-
-    USO en VisitDetailView.vue:
-      <RescheduleButton
-        :visit="visit"
-        @rescheduled="onRescheduled"
-      />
-  -->
   <div v-if="isCancelled">
     <FwbButton
       @click="openModal"
@@ -25,14 +11,12 @@
       {{ t('rescheduleVisit.submit') }}
     </FwbButton>
 
-    <!-- Modal -->
     <RescheduleModal
       v-model="modalVisible"
       :visit="visit"
       @rescheduled="handleRescheduled"
     />
 
-    <!-- Success toast -->
     <AppToast
       :show="toastVisible"
       :message="t('rescheduleVisit.successMessage')"
@@ -53,7 +37,6 @@ import AppToast from '@/components/ui/AppToast.vue';
 
 const { t } = useI18n();
 
-// ── Props & Emits ─────────────────────────────────────────────────────────
 const props = defineProps<{
   visit: Visit;
 }>();
@@ -62,15 +45,11 @@ const emit = defineEmits<{
   (e: 'rescheduled', response: RescheduleResponse): void;
 }>();
 
-// ── Computed ──────────────────────────────────────────────────────────────
-/** Only render the button when the visit is CANCELLED (PA3 compliance) */
 const isCancelled = computed(() => props.visit.status === 'CANCELLED');
 
-// ── State ─────────────────────────────────────────────────────────────────
 const modalVisible = ref(false);
 const toastVisible = ref(false);
 
-// ── Methods ───────────────────────────────────────────────────────────────
 function openModal() {
   modalVisible.value = true;
 }

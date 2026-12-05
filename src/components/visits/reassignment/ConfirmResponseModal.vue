@@ -3,7 +3,6 @@
     :model-value="modelValue && !!request"
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <!-- Header -->
     <template #header>
       <div class="flex items-center gap-4">
         <div
@@ -39,7 +38,6 @@
       </div>
     </template>
 
-    <!-- Body -->
     <div class="space-y-4">
       <div
         class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 space-y-2 text-sm text-gray-700 dark:text-gray-300"
@@ -86,7 +84,6 @@
       </div>
     </div>
 
-    <!-- Footer -->
     <template #footer>
       <div class="flex gap-3 justify-end w-full">
         <button

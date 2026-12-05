@@ -192,7 +192,6 @@
         </div>
 
         <div v-if="showSidebar" class="space-y-6">
-          <!-- Receipts Section (Visible for reserved properties and related users) -->
           <div
             v-if="associatedOperation"
             class="p-4 app-card bg-blue-50/50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30"
@@ -359,7 +358,6 @@
             </div>
           </div>
 
-          <!-- Retirement reason section (visible only if property is RETIRADO) - FROM INCOMING -->
           <div
             v-if="property?.status === 'RETIRADO'"
             class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4"
@@ -487,7 +485,6 @@
     />
   </Teleport>
 
-  <!-- Global Toast -->
   <AppToast
     :show="toast.show"
     :message="toast.message"
@@ -562,7 +559,6 @@ const associatedOperation = ref<OperationData | null>(null);
 const visits = ref<Visit[]>([]);
 const loadingVisits = ref(false);
 
-// UI States
 const toast = reactive({
   show: false,
   message: '',
@@ -695,7 +691,6 @@ const showSidebar = computed(() => {
   return canManageReceipts.value;
 });
 
-// Helper function to get motivo label
 const getMotivoLabel = (motivo?: string) => {
   if (!motivo) return '';
   const key = `retirement.reason${motivo.charAt(0).toUpperCase() + motivo.slice(1).toLowerCase()}`;
@@ -756,17 +751,14 @@ const handleReincorporate = async () => {
       props.property.id
     );
 
-    // Actualización reactiva
     localStatus.value = 'DISPONIBLE';
 
     toast.message = t('propertyDetails.reincorporateSuccess');
     toast.type = 'success';
     toast.show = true;
 
-    // Notificar al padre para que actualice la lista
     emit('status-updated', updatedProperty);
 
-    // Cerrar el modal después de un breve retraso para ver el toast
     setTimeout(() => {
       emit('close');
     }, 1500);
@@ -796,7 +788,6 @@ watch(
 const handleStatusChange = async () => {
   if (!props.property || localStatus.value === props.property.status) return;
 
-  // Prevenir cambios en estados bloqueados
   if (
     props.property.status === 'VENDIDO' ||
     props.property.status === 'ELIMINADO'

@@ -154,7 +154,6 @@
       </select>
     </div>
 
-    <!-- Selector de Roles Activos (Creación - solo Admin) -->
     <div v-if="!isEditing && isAdmin && !clientOnly && !ownerOnly" class="space-y-3 border-t pt-4">
       <div class="flex items-center justify-between">
         <div>
@@ -480,13 +479,11 @@ const isAdmin = computed(() =>
   (currentUser.value?.roles as string[])?.includes('ADMIN')
 );
 
-// Zonas y rangos
 const newZone = ref('');
 const preferredZonesList = ref<string[]>([]);
 const minRooms = ref<number | undefined>(undefined);
 const maxRooms = ref<number | undefined>(undefined);
 
-// Formato robusto para fechas (soporta arrays serialize-deserialized del backend)
 const toDateString = (val: unknown): string => {
   if (!val) return '';
   if (Array.isArray(val)) {
@@ -686,7 +683,6 @@ function mapInitialData(): UserFormValues {
 
 const originalValues = ref<UserFormValues>(mapInitialData());
 
-// Sincronizar zonas y rangos desde initialData
 const syncPreferencesFromInitialData = (data: Record<string, unknown>) => {
   if (data.preferredZones && Array.isArray(data.preferredZones)) {
     preferredZonesList.value = [...data.preferredZones];
@@ -827,7 +823,6 @@ watch(
     emailFormatError.value = '';
     emailDuplicateError.value = '';
 
-    // Sincronizar zonas y rangos
     syncPreferencesFromInitialData(newData);
   },
   { deep: true, immediate: true }
@@ -1071,7 +1066,6 @@ const onSubmit = async (formValues: UserFormValues) => {
       payload.assignedAgentId = formValues.assignedAgentId || null;
     }
 
-    // Preferencias del cliente
     if (modifiedFields.value.has('preferredZones')) {
       payload.preferredZones = preferredZonesList.value;
     }
@@ -1167,7 +1161,6 @@ const onSubmit = async (formValues: UserFormValues) => {
   }
 
   if (props.isEditing && Object.keys(payload).length === 0) {
-    // No hay cambios
   }
 
   emit('submit', payload);

@@ -99,7 +99,7 @@ export const propertyService = {
   }) {
     try {
       const response = await api.get('/properties', { params: filters });
-      return response.data; // Return the whole ApiResponse object
+      return response.data;
     } catch (error) {
       console.error('Error fetching properties:', error);
       throw error;

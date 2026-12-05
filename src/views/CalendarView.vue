@@ -451,7 +451,6 @@
       </template>
     </FwbModal>
 
-    <!-- Custom Date/Time scheduling for conflicted visit requests -->
     <FwbModal v-if="showCustomScheduleModal" @close="showCustomScheduleModal = false" size="md">
       <template #header>
         <div class="flex items-center gap-2">
@@ -879,8 +878,7 @@ const getAvailabilityTextForDay = (day: Date) => {
   const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
   const dayNameStr = days[day.getDay()];
 
-  // Formato YYYY-MM-DD local ajustado para comparar en la misma zona
-  const dateStr = day.toLocaleDateString('en-CA'); // en-CA retorna YYYY-MM-DD
+  const dateStr = day.toLocaleDateString('en-CA');
   
   const exceptions = activeAgentAvailability.value.filter(
     (a) => a.type === 'EXCEPTION' && a.specificDate === dateStr

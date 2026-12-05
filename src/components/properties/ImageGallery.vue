@@ -1,11 +1,9 @@
 <template>
   <div class="space-y-4">
-    <!-- Main Carousel Area -->
     <div
       v-if="images.length > 0"
       class="relative group rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 shadow-sm select-none"
     >
-      <!-- Main Image -->
       <img
         :src="currentImageUrl"
         class="w-full h-64 md:h-96 object-cover cursor-zoom-in transition-transform duration-300"
@@ -13,7 +11,6 @@
         @click="openZoom"
       />
 
-      <!-- Navigation Arrows -->
       <button
         v-if="images.length > 1"
         @click.stop="prevImage"
@@ -29,7 +26,6 @@
         <IconLucideChevronRight class="w-6 h-6" />
       </button>
 
-      <!-- Badge overlay -->
       <div
         v-if="reorderMode"
         class="absolute inset-0 bg-blue-500/10 border-4 border-blue-500 pointer-events-none rounded-xl"
@@ -48,7 +44,6 @@
       </div>
     </div>
 
-    <!-- Thumbnails & Reorder Controls -->
     <div v-if="images.length > 0">
       <div class="flex justify-between items-end mb-2">
         <h5
@@ -83,7 +78,6 @@
         </div>
       </div>
 
-      <!-- Thumbnail Strip -->
       <div
         class="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600"
       >
@@ -119,7 +113,6 @@
       </div>
     </div>
 
-    <!-- Zoom Overlay -->
     <Teleport to="body">
       <Transition
         enter-active-class="transition-opacity duration-300"
@@ -134,7 +127,6 @@
           class="fixed inset-0 z-[100] bg-white/95 dark:bg-black/95 flex flex-col items-center justify-center select-none overflow-hidden transition-colors"
           @wheel.prevent="handleZoomWheel"
         >
-          <!-- Controls Overlay -->
           <div class="absolute top-4 right-4 z-20 flex items-center gap-3">
             <span
               class="bg-white/80 text-gray-800 border-gray-200 dark:bg-gray-800/80 dark:text-gray-300 dark:border-gray-600 text-xs font-medium inline-flex items-center px-2.5 py-1.5 rounded-lg border shadow-sm backdrop-blur-md transition-colors"
@@ -163,7 +155,6 @@
             </button>
           </div>
 
-          <!-- Main Zoomed Image -->
           <div
             class="relative w-full h-full cursor-move flex items-center justify-center"
             @mousedown="startPan"
@@ -182,7 +173,6 @@
             />
           </div>
 
-          <!-- Prev/Next inside zoom -->
           <button
             v-if="images.length > 1"
             @click.stop="prevImage"
@@ -238,13 +228,11 @@ const props = defineProps<{
 const { t } = useI18n();
 const propertyStore = usePropertyStore();
 
-// State
 const currentIndex = ref(0);
 const reorderMode = ref(false);
 const reorderList = ref<ImageResponse[]>([]);
 let dragStartIndex = -1;
 
-// Load images on mount
 onMounted(() => {
   if (props.propertyId) {
     propertyStore.fetchPropertyImages(props.propertyId);
@@ -269,7 +257,6 @@ const currentImageUrl = computed(() => {
   return img?.temporaryDownloadUrl || img?.publicUrl || '';
 });
 
-// Carousel navigation
 const nextImage = () => {
   currentIndex.value = (currentIndex.value + 1) % displayList.value.length;
 };
@@ -284,7 +271,6 @@ const selectImage = (index: number) => {
   currentIndex.value = index;
 };
 
-// Reorder functionality
 const toggleReorderMode = () => {
   reorderList.value = [...images.value];
   reorderMode.value = true;
@@ -308,7 +294,6 @@ const handleDrop = (_e: DragEvent, index: number) => {
   reorderList.value.splice(dragStartIndex, 1);
   reorderList.value.splice(index, 0, draggedItem);
   dragStartIndex = -1;
-  // If we moved the currently viewed image, update currentIndex
   if (dragStartIndex === currentIndex.value) {
     currentIndex.value = index;
   }
@@ -324,7 +309,6 @@ const saveReorder = async () => {
   }
 };
 
-// Zoom / Pan Functionality
 const isZoomed = ref(false);
 const zoomScale = ref(1);
 const panX = ref(0);
@@ -354,7 +338,7 @@ const resetZoom = () => {
 
 const handleZoomWheel = (e: WheelEvent) => {
   const delta = e.deltaY * -0.002;
-  const newScale = Math.min(Math.max(0.5, zoomScale.value + delta), 5); // Limit 0.5x to 5x
+  const newScale = Math.min(Math.max(0.5, zoomScale.value + delta), 5);
   zoomScale.value = newScale;
 };
 

@@ -1,6 +1,5 @@
 <template>
   <div class="app-page p-6 space-y-6">
-    <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
@@ -19,7 +18,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <!-- New Role Button (ABM) -->
         <button
           @click="openCreateRoleModal"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-all focus:ring-4 focus:ring-emerald-300 dark:focus:ring-emerald-800 cursor-pointer"
@@ -28,7 +26,6 @@
           <span>Nuevo Rol</span>
         </button>
 
-        <!-- Audit Center Link -->
         <router-link
           to="/dashboard/admin/audit?tab=access_control"
           class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-purple-700 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800 dark:hover:bg-purple-900/50 transition-colors"
@@ -74,10 +71,6 @@
       </div>
     </div>
 
-    <!-- Theoretical Access Control Concepts Card -->
-    <!-- <AccessModelsBanner /> -->
-
-    <!-- Alert / Toast -->
     <div
       v-if="toast.visible"
       class="p-4 rounded-xl flex items-center justify-between transition-all shadow-sm"
@@ -103,11 +96,9 @@
       </button>
     </div>
 
-    <!-- Controls Bar (3 Rows) -->
     <div
       class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs divide-y divide-gray-100 dark:divide-gray-700/80"
     >
-      <!-- FILA 1: Selector de Modo de Vista -->
       <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -151,7 +142,6 @@
         </div>
       </div>
 
-      <!-- FILA 2: Píldoras de Selección de Rol (Visible solo en modo 'role') -->
       <div
         v-if="viewMode === 'role'"
         class="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2.5"
@@ -183,7 +173,6 @@
             </span>
           </button>
 
-          <!-- Quick Add Role Pill -->
           <button
             type="button"
             @click="openCreateRoleModal"
@@ -196,7 +185,6 @@
         </div>
       </div>
 
-      <!-- FILA 3: Buscador de Módulos -->
       <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <div
@@ -227,13 +215,11 @@
       </div>
     </div>
 
-    <!-- Loading State -->
     <div v-if="loading" class="p-12 text-center text-gray-500">
       <IconLucideLoader class="w-8 h-8 mx-auto mb-2 animate-spin text-blue-600" />
       <p class="text-sm">Cargando matriz de roles y permisos...</p>
     </div>
 
-    <!-- MODE 1: Granular Role View (Selected Role) -->
     <RoleGranularTable
       v-else-if="viewMode === 'role' && currentRole"
       :role="currentRole"
@@ -250,7 +236,6 @@
       @grant-all-for-role="grantAllForRole"
     />
 
-    <!-- MODE 2: Full Matrix Grid View (All Roles Across All Modules) -->
     <FullPermissionsMatrix
       v-else-if="viewMode === 'matrix'"
       :roles="rolesList"
@@ -261,7 +246,6 @@
       @toggle-action="toggleAction"
     />
 
-    <!-- MODAL: Crear Rol (ABM) -->
     <CreateRoleModal
       :show="showCreateRoleModal"
       :roles-list="rolesList"
@@ -270,7 +254,6 @@
       @toast="showToast"
     />
 
-    <!-- MODAL: Editar Rol (ABM) -->
     <EditRoleModal
       :show="showEditRoleModal"
       :role="roleToEdit"
@@ -288,13 +271,11 @@
   import { handleApiError } from '@/api/errorHandler';
   import { useRoleMatrix } from '@/composables/useRoleMatrix';
 
-  // Sub-Components
   import RoleGranularTable from '@/components/access-control/RoleGranularTable.vue';
   import FullPermissionsMatrix from '@/components/access-control/FullPermissionsMatrix.vue';
   import CreateRoleModal from '@/components/access-control/CreateRoleModal.vue';
   import EditRoleModal from '@/components/access-control/EditRoleModal.vue';
 
-  // Icons
   import IconLucideShieldCheck from '~icons/lucide/shield-check';
   import IconLucideUsers from '~icons/lucide/users';
   import IconLucideSave from '~icons/lucide/save';
@@ -331,7 +312,6 @@
     saveMatrix,
   } = useRoleMatrix();
 
-  // Modal States
   const showCreateRoleModal = ref(false);
   const showEditRoleModal = ref(false);
   const roleToEdit = ref<RoleMatrixRow | null>(null);

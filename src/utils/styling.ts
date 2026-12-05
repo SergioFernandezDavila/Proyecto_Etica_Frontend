@@ -1,13 +1,4 @@
-/**
- * styling.ts
- * ─────────────────────────────────────────────────────────────
- * Centralized styling logic and Tailwind utility helpers.
- */
 
-/**
- * Returns the CSS classes for a status badge based on the status string.
- * Supports standard statuses like PENDING, ACCEPTED, REJECTED, etc.
- */
 export function statusBadgeClass(status: string): string {
   const normalizedStatus = status?.toUpperCase() || '';
 

@@ -31,7 +31,6 @@
             :key="mod.code"
             class="hover:bg-gray-50/60 dark:hover:bg-gray-750/50"
           >
-            <!-- Module Label -->
             <td class="py-3 px-4 sticky left-0 bg-white dark:bg-gray-800 z-10 shadow-xs">
               <div class="font-bold text-gray-900 dark:text-white">
                 {{ mod.name }}
@@ -41,14 +40,12 @@
               </div>
             </td>
 
-            <!-- Per-Role Cells -->
             <td
               v-for="role in roles"
               :key="role.roleId + '-' + mod.code"
               class="py-3 px-3 border-l border-gray-200 dark:border-gray-700 align-top"
             >
               <div class="space-y-2">
-                <!-- Access Type Selector -->
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] text-gray-400 font-medium">Tipo:</span>
                   <select
@@ -62,7 +59,6 @@
                   </select>
                 </div>
 
-                <!-- Scope Selector -->
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] text-gray-400 font-medium">Alcance:</span>
                   <select
@@ -77,7 +73,6 @@
                   </select>
                 </div>
 
-                <!-- Actions Checkboxes Pills -->
                 <div class="grid grid-cols-2 gap-1 bg-gray-50 dark:bg-gray-700/50 p-1.5 rounded-lg border border-gray-100 dark:border-gray-600">
                   <label
                     v-for="act in availableActions"

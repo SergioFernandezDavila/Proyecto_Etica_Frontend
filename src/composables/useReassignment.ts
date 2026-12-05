@@ -26,9 +26,6 @@ export function useReassignment() {
 
   const hasPending = computed(() => pendingCount.value > 0);
 
-  /**
-   * Loads all PENDING requests received by the authenticated agent.
-   */
   async function loadReceivedRequests() {
     loading.value = true;
     error.value = null;
@@ -43,9 +40,6 @@ export function useReassignment() {
     }
   }
 
-  /**
-   * Loads the pending counter for the menu badge.
-   */
   async function loadPendingCount() {
     try {
       pendingCount.value = await reassignmentService.getPendingCount();
@@ -54,9 +48,6 @@ export function useReassignment() {
     }
   }
 
-  /**
-   * Loads the list of available agents for the selection modal.
-   */
   async function loadAvailableAgents() {
     loading.value = true;
     error.value = null;
@@ -71,9 +62,6 @@ export function useReassignment() {
     }
   }
 
-  /**
-   * Submits a reassignment request and returns the created solicitation.
-   */
   async function requestReassignment(
     visitId: string,
     payload: ReassignmentRequest
@@ -92,10 +80,6 @@ export function useReassignment() {
     }
   }
 
-  /**
-   * Responds to a received request (ACCEPTED / REJECTED).
-   * Automatically removes the request from the local list on success.
-   */
   async function respondToRequest(
     requestId: string,
     payload: ReassignmentResponseRequest
