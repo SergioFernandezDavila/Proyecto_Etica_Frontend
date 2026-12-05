@@ -476,9 +476,10 @@ const emit = defineEmits(['submit', 'cancel']);
 const modifiedFields = ref<Set<string>>(new Set());
 const authStore = useAuthStore();
 const currentUser = computed(() => authStore.user as UserClaims | null);
-const isAdmin = computed(() =>
-  (currentUser.value?.roles as string[])?.includes('ADMIN')
-);
+const isAdmin = computed(() => {
+  const roles = (currentUser.value?.roles as string[]) || [];
+  return roles.includes('ADMIN') || roles.includes('OSI');
+});
 
 // Zonas y rangos
 const newZone = ref('');
@@ -587,7 +588,13 @@ onMounted(async () => {
     }
   }
 
-  if (!props.isEditing && isAdmin.value && !props.clientOnly && !props.ownerOnly) {
+  if (
+    !props.isEditing &&
+    isAdmin.value &&
+    authStore.can('roles', 'read') &&
+    !props.clientOnly &&
+    !props.ownerOnly
+  ) {
     try {
       const rolesRes = await accessControlService.getRoles(0, 100);
       internalRoles.value = rolesRes.data || [];

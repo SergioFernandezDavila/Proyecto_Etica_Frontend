@@ -217,7 +217,11 @@ export const accessControlService = {
    */
   async revokePermission(roleId: string, permission: PermissionEntry): Promise<RoleItem> {
     const response = await api.delete<ApiResponse<RoleItem>>(`/roles/${roleId}/permissions`, {
-      data: permission,
+      params: {
+        resource: permission.resource,
+        action: permission.action,
+        ...(permission.scope ? { scope: permission.scope } : {}),
+      },
     });
     return response.data.data;
   },

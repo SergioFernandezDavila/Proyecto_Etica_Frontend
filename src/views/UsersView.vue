@@ -5,6 +5,7 @@
         {{ t('users.view.title') }}
       </h1>
       <router-link
+        v-if="authStore.can('roles', 'read')"
         to="/dashboard/admin/matrix"
         class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors"
       >
@@ -449,8 +450,10 @@
   import Pagination from '@/components/ui/Pagination.vue';
   import { useI18n } from 'vue-i18n';
   import { handleApiError } from '@/api/errorHandler';
+  import { useAuthStore } from '@/modules/auth';
 
   const { t } = useI18n();
+  const authStore = useAuthStore();
 
   interface UserRecord {
     id: string;
