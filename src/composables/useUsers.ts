@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { userService } from '@/services/userService';
 import { personService } from '@/services/personService';
+import { useAuthStore } from '@/modules/auth';
 import type { User } from '@/types/user';
 
 interface EnrichedUser extends User {
@@ -44,8 +45,17 @@ export function useUsers() {
       totalUsers.value = meta?.total || 0;
       totalPages.value = Math.ceil(totalUsers.value / pageSize.value);
 
-      const rolesRes = await userService.getRoles();
-      roles.value = rolesRes.data || [];
+      const authStore = useAuthStore();
+      if (authStore.can('roles', 'read')) {
+        try {
+          const rolesRes = await userService.getRoles();
+          roles.value = rolesRes.data || [];
+        } catch {
+          roles.value = [];
+        }
+      } else {
+        roles.value = [];
+      }
     } catch (error) {
       console.error('Error loading users:', error);
     } finally {

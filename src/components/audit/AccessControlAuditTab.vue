@@ -38,8 +38,8 @@
             <option value="ROLE_UPDATE">ROLE_UPDATE (Actualización de Rol)</option>
             <option value="ROLE_DELETE">ROLE_DELETE (Eliminación de Rol)</option>
             <option value="ROLE_MATRIX_UPDATE">ROLE_MATRIX_UPDATE (Actualización de Matriz)</option>
-            <option value="ROLE_PERMISSION_ASSIGN">ROLE_PERMISSION_ASSIGN (Asignación de Permiso)</option>
-            <option value="ROLE_PERMISSION_REVOKE">ROLE_PERMISSION_REVOKE (Revocación de Permiso)</option>
+            <option value="PERMISSION_ASSIGN">PERMISSION_ASSIGN (Asignación de Permiso)</option>
+            <option value="PERMISSION_REVOKE">PERMISSION_REVOKE (Revocación de Permiso)</option>
           </select>
         </div>
 
@@ -572,9 +572,9 @@
         return 'Eliminación de Rol';
       case 'ROLE_MATRIX_UPDATE':
         return 'Actualización de Matriz';
-      case 'ROLE_PERMISSION_ASSIGN':
+      case 'PERMISSION_ASSIGN':
         return 'Asignación de Permiso';
-      case 'ROLE_PERMISSION_REVOKE':
+      case 'PERMISSION_REVOKE':
         return 'Revocación de Permiso';
       default:
         return action;
