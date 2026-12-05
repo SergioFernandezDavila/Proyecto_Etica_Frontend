@@ -117,6 +117,7 @@
           :key="formKey"
           :initial-data="editingUser || undefined"
           :is-editing="isEditing"
+          :available-roles="roles"
           @submit="handleSubmit"
           @cancel="closeModal"
         />
@@ -265,7 +266,7 @@
 
     <fwb-alert
       v-if="toast.visible"
-      :type="toast.type === 'success' ? 'success' : 'danger'"
+      :type="toAlertType(toast.type)"
       class="fixed bottom-4 right-4 z-50 max-w-md"
     >
       {{ toast.message }}
@@ -357,10 +358,10 @@
     </fwb-modal>
 
     <!-- Modal Asignar Roles a Usuario -->
-    <fwb-modal v-if="showAssignRolesModal" @close="showAssignRolesModal = false" size="md">
+    <fwb-modal v-if="showAssignRolesModal" @close="closeAssignRolesModal" size="md">
       <template #header>
         <div>
-          <div class="text-lg font-bold text-gray-900 dark:text-white">Asignar Roles a Usuario</div>
+          <div class="text-lg font-bold text-gray-900 dark:text-white">Asignar Rol a Usuario</div>
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             {{ userToAssignRoles?.fullName || userToAssignRoles?.email }}
           </p>
@@ -372,20 +373,23 @@
             class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto p-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700"
           >
             <label
-              v-for="r in roles.filter((role) => role.active !== false)"
+              v-for="r in assignableRoles"
               :key="r.id"
-              class="flex items-start gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer select-none text-xs"
+              class="flex items-start gap-2.5 p-2.5 rounded-lg border transition-all select-none text-xs"
               :class="[
-                selectedUserRoleIds.includes(r.id)
+                isAssigningSelf ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
+                selectedUserRoleId === r.id
                   ? 'bg-blue-50/80 border-blue-300 dark:bg-blue-900/20 dark:border-blue-700 shadow-xs'
                   : 'bg-white border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-750',
               ]"
             >
               <input
-                type="checkbox"
-                :checked="selectedUserRoleIds.includes(r.id)"
-                @change="toggleUserRoleSelection(r.id)"
-                class="mt-0.5 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-700 dark:border-gray-600 cursor-pointer"
+                v-model="selectedUserRoleId"
+                type="radio"
+                name="modal-user-role"
+                :value="r.id"
+                :disabled="isAssigningSelf"
+                class="mt-0.5 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-700 dark:border-gray-600 cursor-pointer disabled:cursor-not-allowed"
               />
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -413,23 +417,29 @@
             </label>
           </div>
 
+          <p v-if="isAssigningSelf" class="text-xs text-amber-700 dark:text-amber-400 font-medium">
+            No puedes modificar tu propio rol. Otro administrador debe realizar este cambio.
+          </p>
           <p
-            v-if="selectedUserRoleIds.length === 0"
+            v-else-if="!selectedUserRoleId"
             class="text-xs text-red-600 dark:text-red-400 font-medium"
           >
-            Debe seleccionar al menos un rol.
+            Debes seleccionar 1 rol para el usuario.
+          </p>
+          <p v-else-if="userRoleChanged" class="text-xs text-blue-600 dark:text-blue-400">
+            Rol modificado: se actualizará al guardar.
           </p>
 
           <div class="flex justify-end gap-2 pt-2">
-            <fwb-button @click="showAssignRolesModal = false" color="alternative">
-              Cancelar
-            </fwb-button>
+            <fwb-button @click="closeAssignRolesModal" color="alternative">Cancelar</fwb-button>
             <fwb-button
               @click="confirmAssignRoles"
               gradient="blue"
-              :disabled="selectedUserRoleIds.length === 0 || assigningRoles"
+              :disabled="
+                !selectedUserRoleId || !userRoleChanged || isAssigningSelf || assigningRoles
+              "
             >
-              {{ assigningRoles ? 'Guardando...' : 'Guardar Roles' }}
+              {{ assigningRoles ? 'Guardando...' : 'Guardar Rol' }}
             </fwb-button>
           </div>
         </div>
@@ -444,13 +454,14 @@
   import IconLucideKey from '~icons/lucide/key';
   import { onMounted, ref, computed, watch } from 'vue';
   import { FwbModal, FwbButton, FwbAlert } from 'flowbite-vue';
-  import { useUsers } from '@/composables/useUsers';
+  import { useUsers, normalizeUserRoleIds, isStringArray } from '@/composables/useUsers';
   import UserForm from '@/components/users/UserForm.vue';
   import UsersTable from '@/components/users/UsersTable.vue';
   import Pagination from '@/components/ui/Pagination.vue';
   import { useI18n } from 'vue-i18n';
   import { handleApiError } from '@/api/errorHandler';
-  import { useAuthStore } from '@/modules/auth';
+  import { useAuthStore, type UserClaims } from '@/modules/auth';
+  import Swal from 'sweetalert2';
 
   const { t } = useI18n();
   const authStore = useAuthStore();
@@ -464,6 +475,8 @@
     taxId?: string;
     userType?: string;
     primaryRoleIds?: string[];
+    roleIds?: string[];
+    roles?: string[];
     status: string;
     budget?: number;
     preferredZone?: string;
@@ -507,7 +520,15 @@
   const searchQuery = ref('');
   const searchTimeout = ref<ReturnType<typeof setTimeout>>();
 
-  const toast = ref({ visible: false, message: '', type: 'success' });
+  type ToastType = 'success' | 'error' | 'info';
+  const toast = ref<{ visible: boolean; message: string; type: ToastType }>({
+    visible: false,
+    message: '',
+    type: 'success',
+  });
+
+  const toAlertType = (type: ToastType): 'success' | 'info' | 'danger' =>
+    type === 'error' ? 'danger' : type;
 
   const showDetailsModal = ref(false);
   const selectedUser = ref<UserRecord | null>(null);
@@ -522,10 +543,50 @@
 
   const showAssignRolesModal = ref(false);
   const userToAssignRoles = ref<UserRecord | null>(null);
-  const selectedUserRoleIds = ref<string[]>([]);
+  /** Single role per user: sent to the backend as `[selectedUserRoleId]`. */
+  const selectedUserRoleId = ref<string>('');
+  const originalUserRoleId = ref<string>('');
   const assigningRoles = ref(false);
 
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+  const assignableRoles = computed(() => roles.value.filter((role) => role.active !== false));
+
+  const currentAuthUserId = computed(() => {
+    const claims = authStore.user as UserClaims | null;
+    return claims?.sub ?? claims?.userId ?? claims?.id ?? null;
+  });
+
+  /** An administrator cannot change their own role. */
+  const isAssigningSelf = computed(
+    () =>
+      currentAuthUserId.value !== null && userToAssignRoles.value?.id === currentAuthUserId.value
+  );
+
+  const userRoleChanged = computed(() => selectedUserRoleId.value !== originalUserRoleId.value);
+
+  type ChangeDecision = 'update' | 'discard' | 'keep-editing';
+
+  /**
+   * Mandatory confirmation before persisting profile/role changes.
+   * "Actualizar" → update · "Eliminar cambios" → discard · Esc → keep editing (no requests).
+   */
+  const askToConfirmChanges = async (): Promise<ChangeDecision> => {
+    const result = await Swal.fire({
+      icon: 'warning',
+      title: '¿Confirmar actualización de cambios?',
+      text: 'Estás a punto de modificar la información o el rol asignado de este usuario.',
+      showCancelButton: true,
+      confirmButtonText: 'Actualizar',
+      cancelButtonText: 'Eliminar cambios',
+      confirmButtonColor: '#2563eb',
+      cancelButtonColor: '#dc2626',
+      allowOutsideClick: false,
+    });
+    if (result.isConfirmed) return 'update';
+    if (result.dismiss === Swal.DismissReason.cancel) return 'discard';
+    return 'keep-editing';
+  };
+
+  const showToast = (message: string, type: ToastType = 'success') => {
     toast.value = { visible: true, message, type };
     setTimeout(() => {
       toast.value.visible = false;
@@ -582,7 +643,14 @@
     loading.value = true;
     try {
       const profile = await fetchUserProfile(user.id);
-      editingUser.value = { ...user, ...profile };
+      // El perfil (user-service) trae su propio `id` y `roleIds`: se preservan el ID de
+      // autenticación y los roles primarios para no apuntar update/assignRoles a otro registro.
+      editingUser.value = {
+        ...user,
+        ...profile,
+        id: user.id,
+        primaryRoleIds: user.primaryRoleIds,
+      };
       isEditing.value = true;
       formKey.value++;
       showModal.value = true;
@@ -616,6 +684,28 @@
     selectedUser.value = null;
   };
 
+  /**
+   * Edición: los datos de perfil van a `PUT /users/{id}` y los roles de la matriz a
+   * `PUT /users/{id}/role`. Cada llamada solo se hace si hay algo que enviar.
+   */
+  const saveUserEdition = async (userId: string, formData: Record<string, unknown>) => {
+    const { roleIds, ...profilePayload } = formData;
+    if (Object.keys(profilePayload).length > 0) {
+      await update(userId, profilePayload);
+    }
+    if (isStringArray(roleIds) && roleIds.length > 0) {
+      await assignRoles(userId, roleIds);
+    }
+  };
+
+  /** "Eliminar cambios": restores the form to its original state and closes without requests. */
+  const discardUserEdition = () => {
+    editingUser.value = null;
+    formKey.value++;
+    showModal.value = false;
+    showToast('Los cambios fueron eliminados', 'info');
+  };
+
   const handleSubmit = async (formData: Record<string, unknown>) => {
     const taxId = formData.taxId?.toString().trim().toLowerCase();
     if (formData.userType === 'OWNER' && taxId) {
@@ -630,7 +720,15 @@
     }
     try {
       if (isEditing.value && editingUser.value) {
-        await update(editingUser.value.id as string, formData);
+        const userId = editingUser.value.id;
+        const decision = await askToConfirmChanges();
+        if (decision === 'discard') {
+          discardUserEdition();
+          return;
+        }
+        if (decision === 'keep-editing') return;
+
+        await saveUserEdition(userId, formData);
         showToast(t('users.view.userUpdated'));
       } else {
         await create(formData);
@@ -773,28 +871,64 @@
   };
 
   // --- Asignación de Roles ---
+  /** Pure: first current role of the user that exists among the assignable roles. */
+  const resolveCurrentRoleId = (
+    user: UserRecord,
+    rolesList: { id: string; _id?: string; code?: string }[]
+  ): string => {
+    const knownIds = new Set(rolesList.map((role) => role.id));
+    return normalizeUserRoleIds(user, rolesList).find((roleId) => knownIds.has(roleId)) ?? '';
+  };
+
   const openAssignRolesModal = (user: UserRecord) => {
+    const currentRoleId = resolveCurrentRoleId(user, assignableRoles.value);
     userToAssignRoles.value = user;
-    selectedUserRoleIds.value = [...(user.primaryRoleIds || [])];
+    selectedUserRoleId.value = currentRoleId;
+    originalUserRoleId.value = currentRoleId;
     showAssignRolesModal.value = true;
   };
 
-  const toggleUserRoleSelection = (roleId: string) => {
-    if (selectedUserRoleIds.value.includes(roleId)) {
-      selectedUserRoleIds.value = selectedUserRoleIds.value.filter((id) => id !== roleId);
-    } else {
-      selectedUserRoleIds.value.push(roleId);
-    }
+  const closeAssignRolesModal = () => {
+    showAssignRolesModal.value = false;
+    userToAssignRoles.value = null;
+    selectedUserRoleId.value = '';
+    originalUserRoleId.value = '';
+  };
+
+  /** "Eliminar cambios" in the shield modal: discard the selection without requests. */
+  const discardAssignRolesChanges = () => {
+    closeAssignRolesModal();
+    showToast('Los cambios fueron eliminados', 'info');
   };
 
   const confirmAssignRoles = async () => {
-    if (!userToAssignRoles.value || selectedUserRoleIds.value.length === 0) return;
+    const user = userToAssignRoles.value;
+    if (!user) return;
+    if (isAssigningSelf.value) {
+      showToast('No puedes modificar tu propio rol.', 'error');
+      return;
+    }
+    if (!selectedUserRoleId.value) {
+      showToast('Debes seleccionar 1 rol para el usuario.', 'error');
+      return;
+    }
+    if (!userRoleChanged.value) {
+      showToast('No hay cambios de rol para guardar.', 'info');
+      return;
+    }
+
+    const decision = await askToConfirmChanges();
+    if (decision === 'discard') {
+      discardAssignRolesChanges();
+      return;
+    }
+    if (decision === 'keep-editing') return;
+
     assigningRoles.value = true;
     try {
-      await assignRoles(userToAssignRoles.value.id, selectedUserRoleIds.value);
-      showToast('Roles actualizados correctamente');
-      showAssignRolesModal.value = false;
-      userToAssignRoles.value = null;
+      await assignRoles(user.id, [selectedUserRoleId.value]);
+      showToast('Rol actualizado correctamente');
+      closeAssignRolesModal();
     } catch (e) {
       showToast(handleApiError(e).message, 'error');
     } finally {

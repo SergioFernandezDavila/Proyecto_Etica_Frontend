@@ -206,9 +206,7 @@
                 'bg-gray-50 dark:bg-gray-700/50': r.status !== 'PENDING',
               }"
             >
-              <p
-                class="text-xs font-medium text-secondary mb-1 uppercase tracking-wide"
-              >
+              <p class="text-xs font-medium text-secondary mb-1 uppercase tracking-wide">
                 {{ t('sentRequests.reasonTitle') }}
               </p>
               <p class="text-sm text-gray-700 dark:text-gray-300">
@@ -327,100 +325,100 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { FwbAlert, FwbButton, FwbModal } from 'flowbite-vue';
-import { useI18n } from 'vue-i18n';
-import { formatDate } from '@/utils/dateTime';
-import { statusBadgeClass } from '@/utils/styling';
+  import { ref, computed, onMounted, onUnmounted } from 'vue';
+  import { FwbAlert, FwbButton, FwbModal } from 'flowbite-vue';
+  import { useI18n } from 'vue-i18n';
+  import { formatDate } from '@/utils/dateTime';
+  import { statusBadgeClass } from '@/utils/styling';
 
-const { t } = useI18n();
+  const { t } = useI18n();
 
-import { apiClient as api } from '@/api';
-import type { ReassignmentSolicitation } from '@/types/reassignment';
-import IconLucideArrowLeft from '~icons/lucide/arrow-left';
-import IconLucideRefreshCw from '~icons/lucide/refresh-cw';
-import IconLucideAlertCircle from '~icons/lucide/alert-circle';
-import IconLucideArrowLeftRight from '~icons/lucide/arrow-left-right';
-import IconLucideUser from '~icons/lucide/user';
-import IconLucideCheck from '~icons/lucide/check';
-import IconLucideX from '~icons/lucide/x';
-import IconLucideCalendar from '~icons/lucide/calendar';
-import IconLucideMessageCircle from '~icons/lucide/message-circle';
-import IconLucideClock from '~icons/lucide/clock';
-import IconLucideCircleCheck from '~icons/lucide/circle-check';
-import IconLucideLoader from '~icons/lucide/loader';
+  import { apiClient as api } from '@/api';
+  import type { ReassignmentSolicitation } from '@/types/reassignment';
+  import IconLucideArrowLeft from '~icons/lucide/arrow-left';
+  import IconLucideRefreshCw from '~icons/lucide/refresh-cw';
+  import IconLucideAlertCircle from '~icons/lucide/alert-circle';
+  import IconLucideArrowLeftRight from '~icons/lucide/arrow-left-right';
+  import IconLucideUser from '~icons/lucide/user';
+  import IconLucideCheck from '~icons/lucide/check';
+  import IconLucideX from '~icons/lucide/x';
+  import IconLucideCalendar from '~icons/lucide/calendar';
+  import IconLucideMessageCircle from '~icons/lucide/message-circle';
+  import IconLucideClock from '~icons/lucide/clock';
+  import IconLucideCircleCheck from '~icons/lucide/circle-check';
+  import IconLucideLoader from '~icons/lucide/loader';
 
-const sentRequests = ref<ReassignmentSolicitation[]>([]);
-const loading = ref(false);
-const error = ref('');
-const cancellingId = ref<string | null>(null);
-const showCancelModal = ref(false);
-const pendingCancelId = ref<string | null>(null);
-const successMessage = ref('');
-const errorMessage = ref('');
-let intervalId: ReturnType<typeof setInterval> | null = null;
+  const sentRequests = ref<ReassignmentSolicitation[]>([]);
+  const loading = ref(false);
+  const error = ref('');
+  const cancellingId = ref<string | null>(null);
+  const showCancelModal = ref(false);
+  const pendingCancelId = ref<string | null>(null);
+  const successMessage = ref('');
+  const errorMessage = ref('');
+  let intervalId: ReturnType<typeof setInterval> | null = null;
 
-const stats = computed(() => {
-  const total = sentRequests.value.length;
-  const pending = sentRequests.value.filter(
-    (r) => r.status === 'PENDING'
-  ).length;
-  const accepted = sentRequests.value.filter(
-    (r) => r.status === 'ACCEPTED'
-  ).length;
-  const rejected = sentRequests.value.filter(
-    (r) => r.status === 'REJECTED'
-  ).length;
-  return { total, pending, accepted, rejected };
-});
+  const stats = computed(() => {
+    const total = sentRequests.value.length;
+    const pending = sentRequests.value.filter(
+      (r) => r.status === 'PENDING'
+    ).length;
+    const accepted = sentRequests.value.filter(
+      (r) => r.status === 'ACCEPTED'
+    ).length;
+    const rejected = sentRequests.value.filter(
+      (r) => r.status === 'REJECTED'
+    ).length;
+    return { total, pending, accepted, rejected };
+  });
 
-async function load() {
-  loading.value = true;
-  error.value = '';
-  try {
-    const response = await api.get('/reassignments/sent');
-    sentRequests.value = response.data.data;
-  } catch {
-    error.value = t('sentRequests.loadError');
-  } finally {
-    loading.value = false;
+  async function load() {
+    loading.value = true;
+    error.value = '';
+    try {
+      const response = await api.get('/reassignments/sent');
+      sentRequests.value = response.data.data;
+    } catch {
+      error.value = t('sentRequests.loadError');
+    } finally {
+      loading.value = false;
+    }
   }
-}
 
-async function cancelRequest(requestId: string) {
-  pendingCancelId.value = requestId;
-  showCancelModal.value = true;
-}
+  async function cancelRequest(requestId: string) {
+    pendingCancelId.value = requestId;
+    showCancelModal.value = true;
+  }
 
-async function confirmCancel() {
-  if (!pendingCancelId.value) return;
-  showCancelModal.value = false;
-  cancellingId.value = pendingCancelId.value;
-  successMessage.value = '';
-  errorMessage.value = '';
-  try {
-    await api.delete(`/reassignments/${pendingCancelId.value}`);
-    await load();
-    successMessage.value = t('sentRequests.cancelledSuccess');
-  } catch {
-    errorMessage.value = t('sentRequests.cancelledError');
-  } finally {
-    cancellingId.value = null;
+  async function confirmCancel() {
+    if (!pendingCancelId.value) return;
+    showCancelModal.value = false;
+    cancellingId.value = pendingCancelId.value;
+    successMessage.value = '';
+    errorMessage.value = '';
+    try {
+      await api.delete(`/reassignments/${pendingCancelId.value}`);
+      await load();
+      successMessage.value = t('sentRequests.cancelledSuccess');
+    } catch {
+      errorMessage.value = t('sentRequests.cancelledError');
+    } finally {
+      cancellingId.value = null;
+      pendingCancelId.value = null;
+    }
+  }
+
+  function dismissCancel() {
+    showCancelModal.value = false;
     pendingCancelId.value = null;
   }
-}
 
-function dismissCancel() {
-  showCancelModal.value = false;
-  pendingCancelId.value = null;
-}
+  onMounted(() => {
+    load();
+    intervalId = setInterval(load, 30000);
+  });
 
-onMounted(() => {
-  load();
-  intervalId = setInterval(load, 30000);
-});
-
-onUnmounted(() => {
-  if (intervalId) clearInterval(intervalId);
-});
+  onUnmounted(() => {
+    if (intervalId) clearInterval(intervalId);
+  });
 </script>

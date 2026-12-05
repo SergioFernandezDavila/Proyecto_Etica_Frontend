@@ -154,22 +154,26 @@
       </select>
     </div>
 
-    <!-- Selector de Roles Activos (Creación - solo Admin) -->
-    <div v-if="!isEditing && isAdmin && !clientOnly && !ownerOnly" class="space-y-3 border-t pt-4">
+    <!-- Selector de Roles Activos de la matriz (Creación y Edición - solo Admin/OSI) -->
+    <div v-if="showRoleSelector" class="space-y-3 border-t pt-4">
       <div class="flex items-center justify-between">
         <div>
           <label class="block text-sm font-bold text-gray-900 dark:text-white">
-            Roles Asignados *
+            Rol Asignado *
           </label>
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            Rol base del sistema preseleccionado según el tipo de usuario. Puedes seleccionar roles adicionales (incluidos roles personalizados CUSTOM).
+            {{
+              isEditing
+                ? 'Rol actual del usuario según la matriz de accesos. Cada usuario tiene un único rol; el cambio se aplica al guardar.'
+                : 'Cada usuario tiene un único rol. Se preselecciona el rol base según el tipo de usuario; puedes cambiarlo por otro (incluidos roles personalizados CUSTOM).'
+            }}
           </p>
         </div>
         <span
           class="text-xs font-semibold px-2 py-0.5 rounded-full"
-          :class="selectedRoleIds.length > 0 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'"
+          :class="selectedRoleId ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'"
         >
-          {{ selectedRoleIds.length }} seleccionado(s)
+          {{ selectedRoleId ? '1 rol seleccionado' : 'Sin rol' }}
         </span>
       </div>
 
@@ -177,19 +181,21 @@
         <label
           v-for="role in activeRolesList"
           :key="role.id"
-          class="flex items-start gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer select-none text-xs"
+          class="flex items-start gap-2.5 p-2.5 rounded-lg border transition-all select-none text-xs"
           :class="[
-            selectedRoleIds.includes(role.id)
+            isEditingSelf ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
+            selectedRoleId === role.id
               ? 'bg-blue-50/80 border-blue-300 dark:bg-blue-900/20 dark:border-blue-700 shadow-xs'
               : 'bg-white border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-750',
           ]"
         >
           <input
-            type="checkbox"
+            v-model="selectedRoleId"
+            type="radio"
+            name="user-assigned-role"
             :value="role.id"
-            :checked="selectedRoleIds.includes(role.id)"
-            @change="toggleRoleSelection(role.id)"
-            class="mt-0.5 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-700 dark:border-gray-600 cursor-pointer"
+            :disabled="isEditingSelf"
+            class="mt-0.5 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-700 dark:border-gray-600 cursor-pointer disabled:cursor-not-allowed"
           />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -209,8 +215,32 @@
           </div>
         </label>
       </div>
-      <p v-if="selectedRoleIds.length === 0" class="text-xs text-red-600 dark:text-red-400 font-medium">
-        Debes seleccionar al menos 1 rol para el usuario.
+      <p v-if="rolesLoadError" role="alert" class="text-xs text-red-600 dark:text-red-400 font-medium">
+        {{ rolesLoadError }}
+      </p>
+      <p
+        v-else-if="activeRolesList.length === 0"
+        class="text-xs text-gray-500 dark:text-gray-400"
+      >
+        No hay roles disponibles para asignar.
+      </p>
+      <p
+        v-if="isEditingSelf"
+        class="text-xs text-amber-700 dark:text-amber-400 font-medium"
+      >
+        No puedes modificar tu propio rol. Otro administrador debe realizar este cambio.
+      </p>
+      <p
+        v-else-if="!selectedRoleId"
+        class="text-xs text-red-600 dark:text-red-400 font-medium"
+      >
+        Debes seleccionar 1 rol para el usuario.
+      </p>
+      <p
+        v-else-if="isEditing && rolesChanged"
+        class="text-xs text-blue-600 dark:text-blue-400"
+      >
+        Rol modificado: se actualizará al guardar.
       </p>
     </div>
 
@@ -429,6 +459,14 @@
       </div>
     </div>
 
+    <div
+      v-if="submitError"
+      role="alert"
+      class="p-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg dark:bg-red-900/30 dark:text-red-300 dark:border-red-800"
+    >
+      {{ submitError }}
+    </div>
+
     <div class="flex justify-end space-x-3 pt-4 border-t">
       <fwb-button color="alternative" type="button" @click="$emit('cancel')">
         {{ t('users.form.cancel') }}
@@ -436,7 +474,7 @@
       <fwb-button
         type="submit"
         gradient="blue"
-        :disabled="!isFormValid || emailChecking"
+        :disabled="!canSubmit"
       >
         {{ isEditing ? t('users.form.update') : t('users.form.create') }}
       </fwb-button>
@@ -457,10 +495,18 @@ import type { UserFormValues } from '@/modules/auth/schemas/userSchema';
 import { useEmailValidation } from '@/composables/useEmailValidation';
 import { useAuthStore, type UserClaims } from '@/modules/auth';
 
-import {
-  accessControlService,
-  type RoleItem,
-} from '@/services/accessControlService';
+import { accessControlService } from '@/services/accessControlService';
+import { resolveInitialRoleIds } from '@/composables/useUsers';
+
+interface RoleOption {
+  id: string;
+  _id?: string;
+  name: string;
+  code?: string;
+  type?: 'SYSTEM' | 'CUSTOM';
+  active?: boolean;
+  description?: string;
+}
 
 const { t } = useI18n();
 
@@ -469,7 +515,7 @@ const props = defineProps<{
   isEditing?: boolean;
   clientOnly?: boolean;
   ownerOnly?: boolean;
-  availableRoles?: RoleItem[];
+  availableRoles?: RoleOption[];
 }>();
 
 const emit = defineEmits(['submit', 'cancel']);
@@ -543,13 +589,21 @@ const {
   onEmailInput,
 } = useEmailValidation();
 
-const { defineField, handleSubmit, values, setValues, errors, resetForm } =
-  useForm({
-    validationSchema: toTypedSchema(userSchema),
-    initialValues: mapInitialData(),
-  });
+const {
+  defineField,
+  handleSubmit,
+  values,
+  setValues,
+  errors,
+  resetForm,
+  setFieldError,
+} = useForm({
+  validationSchema: toTypedSchema(userSchema),
+  initialValues: mapInitialData(),
+});
 
-const internalRoles = ref<RoleItem[]>([]);
+const submitError = ref<string | null>(null);
+const internalRoles = ref<RoleOption[]>([]);
 const activeRolesList = computed(() => {
   const source =
     props.availableRoles && props.availableRoles.length > 0
@@ -558,24 +612,85 @@ const activeRolesList = computed(() => {
   return source.filter((r) => r.active !== false);
 });
 
-const selectedRoleIds = ref<string[]>([]);
+/** Single role per user: the backend still receives `roleIds: [selectedRoleId]`. */
+const selectedRoleId = ref<string>('');
+/** Role assigned when the edit form was opened, used to detect role changes. */
+const originalRoleId = ref<string>('');
+const rolesLoadError = ref<string | null>(null);
+
+const showRoleSelector = computed(
+  () => isAdmin.value && !props.clientOnly && !props.ownerOnly
+);
+
+const currentAuthUserId = computed(() => {
+  const claims = currentUser.value;
+  return claims?.sub ?? claims?.userId ?? claims?.id ?? null;
+});
+
+/** An administrator cannot change their own roles (self-escalation / lock-out guard). */
+const isEditingSelf = computed(
+  () =>
+    Boolean(props.isEditing) &&
+    currentAuthUserId.value !== null &&
+    String(props.initialData?.id ?? '') === currentAuthUserId.value
+);
+
+const rolesChanged = computed(() => selectedRoleId.value !== originalRoleId.value);
+
+/** Pure: first current role of the user that matches the available roles (by id or code). */
+const resolveSingleRoleId = (
+  initialData: Record<string, unknown> | undefined,
+  rolesList: RoleOption[]
+): string => resolveInitialRoleIds(initialData, rolesList)[0] ?? '';
+
+const getRoleIdByUserType = (userTypeVal: string): string => {
+  const roles: Record<string, string> = {
+    ADMIN: 'rol_admin',
+    EMPLOYEE: 'rol_agent',
+    SEGURIDAD: 'rol_seguridad',
+    OWNER: 'rol_owner',
+    INTERESTED_CLIENT: 'rol_interested_client',
+  };
+  return roles[userTypeVal] || 'rol_interested_client';
+};
 
 const updateBaseRoleForUserType = (newType: string) => {
-  const baseRoleId = getRoleIdByUserType(newType);
-  const customSelected = selectedRoleIds.value.filter((id) => {
-    const role = activeRolesList.value.find((r) => r.id === id);
-    return role?.type === 'CUSTOM';
-  });
-  selectedRoleIds.value = [baseRoleId, ...customSelected];
+  selectedRoleId.value = getRoleIdByUserType(newType);
 };
 
-const toggleRoleSelection = (roleId: string) => {
-  if (selectedRoleIds.value.includes(roleId)) {
-    selectedRoleIds.value = selectedRoleIds.value.filter((id) => id !== roleId);
-  } else {
-    selectedRoleIds.value.push(roleId);
+const resolveDefaultUserType = (): string =>
+  userType.value ||
+  (props.ownerOnly ? 'OWNER' : props.clientOnly ? 'INTERESTED_CLIENT' : 'EMPLOYEE');
+
+const shouldFetchRoles = (): boolean =>
+  showRoleSelector.value &&
+  authStore.can('roles', 'read') &&
+  !(props.availableRoles && props.availableRoles.length > 0);
+
+const loadRolesIfNeeded = async () => {
+  if (!shouldFetchRoles()) return;
+  rolesLoadError.value = null;
+  try {
+    const rolesRes = await accessControlService.getRoles(0, 100);
+    internalRoles.value = rolesRes.data || [];
+  } catch (e) {
+    console.error('Failed to load roles in UserForm:', e);
+    rolesLoadError.value =
+      'No se pudieron cargar los roles disponibles. Cierra el formulario e inténtalo nuevamente.';
   }
 };
+
+/** Preselects the user's current role (edit mode) and snapshots it for change detection. */
+const syncRoleSelectionFromInitialData = () => {
+  if (!props.isEditing) return;
+  const resolved = resolveSingleRoleId(props.initialData, activeRolesList.value);
+  selectedRoleId.value = resolved;
+  originalRoleId.value = resolved;
+};
+
+watch([() => props.initialData, activeRolesList], syncRoleSelectionFromInitialData, {
+  immediate: true,
+});
 
 onMounted(async () => {
   if (isAdmin.value) {
@@ -588,36 +703,10 @@ onMounted(async () => {
     }
   }
 
-  if (
-    !props.isEditing &&
-    isAdmin.value &&
-    authStore.can('roles', 'read') &&
-    !props.clientOnly &&
-    !props.ownerOnly
-  ) {
-    try {
-      const rolesRes = await accessControlService.getRoles(0, 100);
-      internalRoles.value = rolesRes.data || [];
-      const currentUT =
-        userType.value ||
-        (props.ownerOnly
-          ? 'OWNER'
-          : props.clientOnly
-            ? 'INTERESTED_CLIENT'
-            : 'EMPLOYEE');
-      updateBaseRoleForUserType(currentUT);
-    } catch (e) {
-      console.error('Failed to load roles in UserForm:', e);
-    }
-  } else if (!props.isEditing) {
-    const currentUT =
-      userType.value ||
-      (props.ownerOnly
-        ? 'OWNER'
-        : props.clientOnly
-          ? 'INTERESTED_CLIENT'
-          : 'EMPLOYEE');
-    updateBaseRoleForUserType(currentUT);
+  await loadRolesIfNeeded();
+
+  if (!props.isEditing) {
+    updateBaseRoleForUserType(resolveDefaultUserType());
   }
 });
 
@@ -918,16 +1007,21 @@ const isFormValid = computed(() => {
   );
 });
 
-const getRoleIdByUserType = (userTypeVal: string): string => {
-  const roles: Record<string, string> = {
-    ADMIN: 'rol_admin',
-    EMPLOYEE: 'rol_agent',
-    SEGURIDAD: 'rol_seguridad',
-    OWNER: 'rol_owner',
-    INTERESTED_CLIENT: 'rol_interested_client',
-  };
-  return roles[userTypeVal] || 'rol_interested_client';
-};
+const hasProfileChanges = computed(() => modifiedFields.value.size > 0);
+
+/** A role must be chosen whenever the selector is shown, except when editing oneself. */
+const isMissingRole = computed(
+  () => showRoleSelector.value && !isEditingSelf.value && !selectedRoleId.value
+);
+
+/**
+ * Create: valid form with a role. Edit: valid form with a role AND (profile OR role changes).
+ */
+const canSubmit = computed(() => {
+  if (!isFormValid.value || emailChecking.value || isMissingRole.value) return false;
+  if (!props.isEditing) return true;
+  return hasProfileChanges.value || rolesChanged.value;
+});
 
 const availableUserTypes = computed(() => {
   const u = currentUser.value;
@@ -950,29 +1044,42 @@ const availableUserTypes = computed(() => {
   ];
 });
 
+const failValidation = (field: keyof UserFormValues, message: string) => {
+  setFieldError(field, message);
+  submitError.value = message;
+};
+
 const onFormSubmit = (event: Event) => {
   event.preventDefault();
-  console.log('onFormSubmit triggered', { values, errors: errors.value });
+  submitError.value = null;
 
   try {
     handleSubmit(
       (formValues, _formActions) => {
-        console.log(
-          'handleSubmit validation passed, calling onSubmit',
-          formValues
-        );
         onSubmit(formValues);
       },
       (validationErrors) => {
         console.error('handleSubmit validation failed:', validationErrors);
+        const messages = Object.values(validationErrors.errors || {}).filter(
+          (msg): msg is string => Boolean(msg)
+        );
+        submitError.value =
+          messages.length > 0
+            ? messages.join(' · ')
+            : 'Por favor revisa los campos con errores antes de guardar.';
       }
     )(event);
   } catch (error) {
     console.error('Form submission error:', error);
+    submitError.value =
+      error instanceof Error
+        ? error.message
+        : 'Error inesperado al validar el formulario.';
   }
 };
 
 const onSubmit = async (formValues: UserFormValues) => {
+  submitError.value = null;
   const originalEmail = String(props.initialData?.email || '').toLowerCase();
   const isEmailUnique = await validateEmailUniqueness(
     formValues.email || '',
@@ -981,6 +1088,10 @@ const onSubmit = async (formValues: UserFormValues) => {
   );
 
   if (!isEmailUnique || emailFormatError.value || emailDuplicateError.value) {
+    submitError.value =
+      emailFormatError.value ||
+      emailDuplicateError.value ||
+      'El correo electrónico no es válido o ya está registrado.';
     return;
   }
 
@@ -992,6 +1103,10 @@ const onSubmit = async (formValues: UserFormValues) => {
         !formValues.firstName?.trim() ||
         formValues.firstName.trim().length < 2
       ) {
+        failValidation(
+          'firstName',
+          'El nombre debe tener al menos 2 caracteres.'
+        );
         return;
       }
       payload.firstName = formValues.firstName.trim();
@@ -1002,6 +1117,10 @@ const onSubmit = async (formValues: UserFormValues) => {
         !formValues.lastName?.trim() ||
         formValues.lastName.trim().length < 2
       ) {
+        failValidation(
+          'lastName',
+          'El apellido debe tener al menos 2 caracteres.'
+        );
         return;
       }
       payload.lastName = formValues.lastName.trim();
@@ -1015,6 +1134,7 @@ const onSubmit = async (formValues: UserFormValues) => {
 
     if (modifiedFields.value.has('phone')) {
       if (!formValues.phone?.trim()) {
+        failValidation('phone', 'El teléfono es obligatorio.');
         return;
       }
       payload.phone = formValues.phone.trim();
@@ -1022,6 +1142,7 @@ const onSubmit = async (formValues: UserFormValues) => {
 
     if (modifiedFields.value.has('birthDate')) {
       if (!formValues.birthDate) {
+        failValidation('birthDate', 'La fecha de nacimiento es obligatoria.');
         return;
       }
       payload.birthDate = formValues.birthDate;
@@ -1033,6 +1154,10 @@ const onSubmit = async (formValues: UserFormValues) => {
           !formValues.department?.trim() ||
           formValues.department.trim().length < 2
         ) {
+          failValidation(
+            'department',
+            'El departamento debe tener al menos 2 caracteres.'
+          );
           return;
         }
       }
@@ -1045,6 +1170,10 @@ const onSubmit = async (formValues: UserFormValues) => {
           !formValues.position?.trim() ||
           formValues.position.trim().length < 2
         ) {
+          failValidation(
+            'position',
+            'El cargo debe tener al menos 2 caracteres.'
+          );
           return;
         }
       }
@@ -1056,6 +1185,10 @@ const onSubmit = async (formValues: UserFormValues) => {
         const hireDate = new Date(formValues.hireDate);
         const today = new Date();
         if (hireDate > today) {
+          failValidation(
+            'hireDate',
+            'La fecha de contratación no puede ser futura.'
+          );
           return;
         }
       }
@@ -1065,9 +1198,11 @@ const onSubmit = async (formValues: UserFormValues) => {
     if (modifiedFields.value.has('taxId')) {
       if (formValues.userType === 'OWNER') {
         if (!formValues.taxId?.trim() || formValues.taxId.trim().length < 7) {
+          failValidation('taxId', 'El NIT debe tener entre 7 y 10 dígitos.');
           return;
         }
         if (!/^\d{7,10}$/.test(formValues.taxId.trim())) {
+          failValidation('taxId', 'El NIT debe contener solo dígitos (7-10).');
           return;
         }
       }
@@ -1106,6 +1241,15 @@ const onSubmit = async (formValues: UserFormValues) => {
       payload.preferredRooms = formValues.preferredRooms
         ? Number(formValues.preferredRooms)
         : null;
+
+    // Rol de la matriz (único): se valida y solo se envía si cambió respecto al original
+    if (isMissingRole.value) {
+      submitError.value = 'Debes seleccionar 1 rol para el usuario.';
+      return;
+    }
+    if (showRoleSelector.value && !isEditingSelf.value && rolesChanged.value) {
+      payload.roleIds = [selectedRoleId.value];
+    }
   } else {
     const resolvedUserType = props.ownerOnly
       ? 'OWNER'
@@ -1113,10 +1257,12 @@ const onSubmit = async (formValues: UserFormValues) => {
         ? 'INTERESTED_CLIENT'
         : formValues.userType || 'INTERESTED_CLIENT';
 
-    const finalRoleIds =
-      selectedRoleIds.value.length > 0
-        ? [...selectedRoleIds.value]
-        : [getRoleIdByUserType(resolvedUserType)];
+    if (isMissingRole.value) {
+      submitError.value = 'Debes seleccionar 1 rol para el usuario.';
+      return;
+    }
+    // Sin selector visible (agente / clientOnly / ownerOnly) se usa el rol base del tipo
+    const finalRoleIds = [selectedRoleId.value || getRoleIdByUserType(resolvedUserType)];
 
     payload = {
       firstName: (formValues.firstName || '').trim(),
@@ -1174,7 +1320,8 @@ const onSubmit = async (formValues: UserFormValues) => {
   }
 
   if (props.isEditing && Object.keys(payload).length === 0) {
-    // No hay cambios
+    submitError.value = 'No hay cambios para guardar.';
+    return;
   }
 
   emit('submit', payload);

@@ -57,10 +57,13 @@
     </form>
 
     <div class="mt-6 text-center text-sm text-secondary">
-      {{ t('auth.notRegistered') }}
-      <a href="#" class="text-blue-700 hover:underline dark:text-blue-500 text-medium">
-        {{ t('auth.createAccount') }}
-      </a>
+      ¿No tienes cuenta?
+      <router-link
+        to="/register"
+        class="text-blue-700 hover:underline dark:text-blue-500 font-medium"
+      >
+        Regístrate aquí
+      </router-link>
     </div>
 
     <!-- Safe to delete: Quick Login Helpers -->

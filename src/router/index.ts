@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory, type RouteMeta } from 'vue-router';
 import { useAuthStore } from '@/modules/auth';
 import MainLayout from '@/layouts/MainLayout.vue';
 import LoginView from '@/views/LoginView.vue';
@@ -26,6 +26,12 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: LoginView,
+    meta: { requiresGuest: true },
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/RegisterView.vue'),
     meta: { requiresGuest: true },
   },
   {
@@ -94,61 +100,61 @@ const routes = [
         path: 'agent',
         name: 'AgentDashboard',
         component: AgentDashboard,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'properties', action: 'read' } },
       },
       {
         path: 'agent/clients',
         name: 'AgentClients',
         component: AgentClients,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'users', action: 'read' } },
       },
       {
         path: 'agent/owners',
         name: 'AgentOwners',
         component: AgentOwners,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'users', action: 'read' } },
       },
       {
         path: '/reassignments/inbox',
         name: 'ReassignmentInbox',
         component: ReassignmentInboxView,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'visits', action: 'read' } },
       },
       {
         path: '/calendar',
         name: 'Calendar',
         component: CalendarView,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'visits', action: 'read' } },
       },
       {
         path: '/schedule-visit',
         name: 'ScheduleVisit',
         component: ScheduleVisitView,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'visits', action: 'read' } },
       },
       {
         path: '/properties',
         name: 'Properties',
         component: PropertiesClientView,
-        meta: { role: 'CLIENT' },
+        meta: { role: 'CLIENT', permission: { resource: 'properties', action: 'read' } },
       },
       {
         path: 'owner',
         name: 'OwnerDashboard',
         component: OwnerDashboard,
-        meta: { role: 'OWNER' },
+        meta: { role: 'OWNER', permission: { resource: 'properties', action: 'read' } },
       },
       {
         path: 'client/favorites',
         name: 'ClientFavorites',
         component: () => import('@/views/ClientFavorites.vue'),
-        meta: { role: 'CLIENT' },
+        meta: { role: 'CLIENT', permission: { resource: 'properties', action: 'read' } },
       },
       {
         path: 'client',
         name: 'ClientDashboard',
         component: ClientDashboard,
-        meta: { role: 'CLIENT' },
+        meta: { role: 'CLIENT', permission: { resource: 'properties', action: 'read' } },
       },
       {
         path: 'admin/audit',
@@ -164,13 +170,19 @@ const routes = [
         path: 'operations',
         name: 'Operations',
         component: () => import('@/views/OperationsView.vue'),
-        meta: { roles: ['ADMIN', 'AGENT', 'OWNER', 'CLIENT'] },
+        meta: {
+          roles: ['ADMIN', 'AGENT', 'OWNER', 'CLIENT'],
+          permission: { resource: 'operations', action: 'read' },
+        },
       },
       {
         path: 'operations/:id',
         name: 'OperationDetail',
         component: OperationDetailView,
-        meta: { roles: ['ADMIN', 'AGENT', 'OWNER', 'CLIENT'] },
+        meta: {
+          roles: ['ADMIN', 'AGENT', 'OWNER', 'CLIENT'],
+          permission: { resource: 'operations', action: 'read' },
+        },
       },
       {
         path: 'reports/agent-ranking',
@@ -188,13 +200,13 @@ const routes = [
         path: '/reassignments/sent',
         name: 'SentRequests',
         component: SentRequestsView,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'visits', action: 'read' } },
       },
       {
         path: '/visits/:id',
         name: 'VisitDetail',
         component: VisitDetailView,
-        meta: { role: 'AGENT' },
+        meta: { role: 'AGENT', permission: { resource: 'visits', action: 'read' } },
       },
       {
         path: 'notifications',
@@ -206,7 +218,10 @@ const routes = [
         path: '/operations/:operationId/contracts',
         name: 'contract-versions',
         component: ContractVersionsView,
-        meta: { roles: ['ADMIN', 'AGENT', 'OWNER', 'CLIENT'] },
+        meta: {
+          roles: ['ADMIN', 'AGENT', 'OWNER', 'CLIENT'],
+          permission: { resource: 'contracts', action: 'read' },
+        },
       },
       {
         path: 'settings',
@@ -223,9 +238,51 @@ export const router = createRouter({
   routes,
 });
 
+interface RoutePermission {
+  resource: string;
+  action: string;
+}
+
+function hasLogicalRole(targetRole: string, roles: string[], userType?: string): boolean {
+  const isOsiUser = roles.includes('OSI');
+  return (
+    roles.includes(targetRole) ||
+    (targetRole === 'ADMIN' && userType === 'ADMIN' && !isOsiUser) ||
+    (targetRole === 'SEGURIDAD' && userType === 'SEGURIDAD') ||
+    (targetRole === 'AGENT' && userType === 'EMPLOYEE') ||
+    (targetRole === 'CLIENT' &&
+      (roles.includes('INTERESTED_CLIENT') || userType === 'INTERESTED_CLIENT')) ||
+    (targetRole === 'OWNER' && userType === 'OWNER')
+  );
+}
+
+function isRouteAuthorized(meta: RouteMeta, authStore: ReturnType<typeof useAuthStore>): boolean {
+  const metaRoles = Array.isArray(meta.roles) ? (meta.roles as string[]) : undefined;
+  const metaRole = typeof meta.role === 'string' ? meta.role : undefined;
+  const metaPerm = meta.permission as RoutePermission | undefined;
+
+  const hasRoleConstraint = Boolean((metaRoles && metaRoles.length > 0) || metaRole);
+  if (hasRoleConstraint) {
+    const userRoles = (authStore.user?.roles as string[] | undefined) ?? [];
+    const userType = authStore.user?.userType;
+    const roleMatches = metaRoles
+      ? metaRoles.some((role) => hasLogicalRole(role, userRoles, userType))
+      : hasLogicalRole(metaRole!, userRoles, userType);
+    if (!roleMatches) {
+      return false;
+    }
+  }
+
+  if (metaPerm) {
+    return authStore.can(metaPerm.resource, metaPerm.action);
+  }
+
+  return true;
+}
+
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore();
-  if (!authStore.isAuthenticated && to.name !== 'Login') {
+  if (!authStore.isAuthenticated && !to.meta.requiresGuest) {
     next({ name: 'Login', query: { redirect: to.fullPath } });
     return;
   }
@@ -241,40 +298,7 @@ router.beforeEach(async (to, _from, next) => {
   }
 
   if (to.meta.permission || to.meta.role || to.meta.roles) {
-    const roles = (authStore.user?.roles as string[]) || [];
-    const userType = authStore.user?.userType;
-
-    // Helper to check if user has a specific logical role
-    const isOsiUser = roles.includes('OSI');
-    const hasRequiredRole = (targetRole: string) => {
-      return (
-        roles.includes(targetRole) ||
-        (targetRole === 'ADMIN' && userType === 'ADMIN' && !isOsiUser) ||
-        (targetRole === 'SEGURIDAD' && userType === 'SEGURIDAD') ||
-        (targetRole === 'AGENT' && userType === 'EMPLOYEE') ||
-        (targetRole === 'CLIENT' && userType === 'INTERESTED_CLIENT') ||
-        (targetRole === 'OWNER' && userType === 'OWNER')
-      );
-    };
-
-    let authorized = false;
-
-    // 1. Tiene el rol lógico requerido (meta.role o meta.roles)
-    if (to.meta.roles && Array.isArray(to.meta.roles)) {
-      authorized = to.meta.roles.some((r: string) => hasRequiredRole(r));
-    } else if (to.meta.role) {
-      authorized = hasRequiredRole(to.meta.role as string);
-    }
-
-    // 2. O to.meta.permission está definido y authStore.can(perm.resource, perm.action) retorna true
-    if (!authorized && to.meta.permission) {
-      const perm = to.meta.permission as { resource: string; action: string };
-      if (authStore.can(perm.resource, perm.action)) {
-        authorized = true;
-      }
-    }
-
-    authorized ? next() : next({ name: 'Dashboard' });
+    isRouteAuthorized(to.meta, authStore) ? next() : next({ name: 'Dashboard' });
   } else {
     next();
   }

@@ -21,6 +21,11 @@ function getHttpErrorInfo(status?: number): {
   defaultReason: string;
 } {
   switch (status) {
+    case 400:
+      return {
+        title: 'Solicitud Inválida (400)',
+        defaultReason: 'La solicitud contiene datos inválidos o incumple una regla de seguridad.',
+      };
     case 403:
       return {
         title: 'Acceso Denegado (403)',
@@ -71,14 +76,18 @@ function getHttpErrorInfo(status?: number): {
 }
 
 /**
- * Muestra un SweetAlert únicamente para errores del tipo 403, 404, 409 y familia 5xx
+ * Muestra un SweetAlert únicamente para errores del tipo 400, 403, 404, 409 y familia 5xx
  */
 export function showHttpErrorAlert(appError: AppError): void {
   const status = appError.status;
 
-  // Filtrar: solo mostrar para 403, 404, 409 y familia 500+ (500, 502, 503, 504, etc.)
+  // Filtrar: solo mostrar para 400, 403, 404, 409 y familia 500+ (500, 502, 503, 504, etc.)
   const shouldAlert =
-    status === 403 || status === 404 || status === 409 || (status !== undefined && status >= 500);
+    status === 400 ||
+    status === 403 ||
+    status === 404 ||
+    status === 409 ||
+    (status !== undefined && status >= 500);
 
   if (!shouldAlert) {
     return;

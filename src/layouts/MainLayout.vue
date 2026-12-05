@@ -56,37 +56,44 @@
               :icon="IconLucideKey"
             />
             <NavLink
+              v-if="authStore.can('visits', 'read')"
               to="/dashboard/admin/availability"
               :label="t('nav.agentAvailability', 'Disponibilidad')"
               :icon="IconLucideCalendar"
             />
             <NavLink
+              v-if="authStore.can('properties', 'read')"
               to="/dashboard/admin/properties"
               :label="t('nav.inventoryManagement')"
               :icon="IconLucideBuilding2"
               matchPath="properties"
             />
             <NavLink
+              v-if="authStore.can('reports', 'read')"
               to="/dashboard/admin/inventory-report"
               :label="'Reporte Inventario'"
               :icon="IconLucideBarChart"
             />
             <NavLink
+              v-if="authStore.can('vehicles', 'read')"
               to="/dashboard/admin/vehicles"
               :label="t('nav.vehicles')"
               :icon="IconLucideCar"
             />
             <NavLink
+              v-if="authStore.can('audit', 'read')"
               to="/dashboard/admin/audit"
               :label="t('nav.audit')"
               :icon="IconLucideShieldCheck"
             />
             <NavLink
+              v-if="authStore.can('reports', 'read')"
               to="/dashboard/reports/agent-ranking"
               :label="t('nav.agentRanking')"
               :icon="IconLucideTrophy"
             />
             <NavLink
+              v-if="authStore.can('reports', 'read')"
               to="/dashboard/reports/property-visits"
               :label="t('nav.propertyVisits')"
               :icon="IconLucideBarChart2"
@@ -119,6 +126,7 @@
           <!-- Security Officer Links -->
           <template v-if="isSecurity && !isAdmin && !isOsi">
             <NavLink
+              v-if="authStore.can('audit', 'read')"
               to="/dashboard/admin/audit"
               :label="t('nav.audit')"
               :icon="IconLucideShieldCheck"
@@ -146,21 +154,25 @@
           <!-- Agent Links -->
           <template v-if="isAgent">
             <NavLink
+              v-if="authStore.can('properties', 'read')"
               to="/dashboard/agent"
               :label="t('nav.myInmuebles')"
               :icon="IconLucideLayoutDashboard"
             />
             <NavLink
+              v-if="authStore.can('users', 'read')"
               to="/dashboard/agent/clients"
               :label="t('nav.myClients')"
               :icon="IconLucideUsers"
             />
             <NavLink
+              v-if="authStore.can('users', 'read')"
               to="/dashboard/agent/owners"
               :label="t('nav.myOwners')"
               :icon="IconLucideUserCircle"
             />
             <NavLink
+              v-if="authStore.can('visits', 'read')"
               to="/reassignments/inbox"
               :label="t('nav.receivedRequests')"
               :icon="IconLucideArrowLeftRight"
@@ -168,6 +180,7 @@
               <template #suffix><NotificationBadge /></template>
             </NavLink>
             <NavLink
+              v-if="authStore.can('visits', 'read')"
               to="/reassignments/sent"
               :label="t('nav.sentRequests')"
               :icon="IconLucideClipboardList"
@@ -179,6 +192,7 @@
           <!-- Owner Links -->
           <template v-if="isOwner">
             <NavLink
+              v-if="authStore.can('properties', 'read')"
               to="/dashboard/owner"
               :label="t('nav.myProperties')"
               :icon="IconLucideHome"
@@ -188,11 +202,13 @@
           <!-- Client Links -->
           <template v-if="isClient">
             <NavLink
+              v-if="authStore.can('properties', 'read')"
               to="/properties"
               :label="t('nav.availableProperties')"
               :icon="IconLucideBuilding"
             />
             <NavLink
+              v-if="authStore.can('properties', 'read')"
               to="/dashboard/client/favorites"
               :label="t('nav.favorites')"
               :icon="IconLucideHeart"
@@ -204,7 +220,7 @@
 
           <!-- Shared/Common Links -->
           <NavLink
-            v-if="isAdmin || isAgent"
+            v-if="(isAdmin || isAgent) && authStore.can('visits', 'read')"
             to="/calendar"
             :label="t('nav.calendar')"
             :icon="IconLucideCalendar"
@@ -215,7 +231,7 @@
           </NavLink>
 
           <NavLink
-            v-if="isAdmin || isAgent || isOwner || isClient || authStore.can('operations', 'read')"
+            v-if="authStore.can('operations', 'read')"
             to="/dashboard/operations"
             :label="t('nav.operations')"
             :icon="IconLucideFileText"

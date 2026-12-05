@@ -11,12 +11,85 @@ interface EnrichedUser extends User {
 
 export interface Role {
   id: string;
+  _id?: string;
   name: string;
   code?: string;
   type?: 'SYSTEM' | 'CUSTOM';
   active?: boolean;
   description?: string;
   [key: string]: unknown;
+}
+
+export interface UserRoleSource {
+  primaryRoleIds?: string[];
+  roleIds?: string[];
+  roles?: string[];
+}
+
+export function normalizeUserRoleIds(
+  user: UserRoleSource | null | undefined,
+  availableRoles: Pick<Role, 'id' | '_id' | 'code'>[] = []
+): string[] {
+  if (!user) return [];
+  const rawRoles = user.primaryRoleIds?.length
+    ? user.primaryRoleIds
+    : user.roleIds?.length
+      ? user.roleIds
+      : user.roles || [];
+
+  const normalized = rawRoles
+    .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+    .map((entry) => {
+      const token = entry.trim();
+      const upperCode = token.toUpperCase().replace(/^ROLE_/, '');
+      const matched = availableRoles.find(
+        (role) =>
+          role.id === token ||
+          role._id === token ||
+          (role.code && role.code.trim().toUpperCase() === upperCode)
+      );
+      return matched ? matched.id : token;
+    });
+
+  return Array.from(new Set(normalized));
+}
+
+export function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+const toOptionalStringArray = (value: unknown): string[] | undefined =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === 'string')
+    : undefined;
+
+/**
+ * Resolves the role IDs currently assigned to a user (from `primaryRoleIds`, `roleIds` or
+ * `roles`) against the available roles, matching by `id`, `_id` or `code` (e.g. `'AGENT'` →
+ * `'rol_agent'`). When the roles list is loaded, unknown/inactive roles are dropped so they are
+ * never re-sent as part of a role reassignment.
+ */
+export function resolveInitialRoleIds(
+  initialData: Record<string, unknown> | null | undefined,
+  rolesList: Pick<Role, 'id' | '_id' | 'code'>[]
+): string[] {
+  if (!initialData) return [];
+  const source: UserRoleSource = {
+    primaryRoleIds: toOptionalStringArray(initialData.primaryRoleIds),
+    roleIds: toOptionalStringArray(initialData.roleIds),
+    roles: toOptionalStringArray(initialData.roles),
+  };
+  const normalized = normalizeUserRoleIds(source, rolesList);
+  if (rolesList.length === 0) return normalized;
+  const knownIds = new Set(rolesList.map((role) => role.id));
+  return normalized.filter((roleId) => knownIds.has(roleId));
+}
+
+/** Order-insensitive comparison of two role ID selections. */
+export function haveSameRoleIds(a: readonly string[], b: readonly string[]): boolean {
+  const setA = new Set(a);
+  const setB = new Set(b);
+  return setA.size === setB.size && [...setA].every((roleId) => setB.has(roleId));
 }
 
 export function useUsers() {
@@ -46,7 +119,11 @@ export function useUsers() {
       totalPages.value = Math.ceil(totalUsers.value / pageSize.value);
 
       const authStore = useAuthStore();
-      if (authStore.can('roles', 'read')) {
+      if (
+        authStore.can('roles', 'read') ||
+        authStore.can('users', 'create') ||
+        authStore.can('users', 'update')
+      ) {
         try {
           const rolesRes = await userService.getRoles();
           roles.value = rolesRes.data || [];

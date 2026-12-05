@@ -11,9 +11,29 @@ export interface PasswordStatusResponse {
   expired: boolean;
 }
 
+/**
+ * Payload for public self-registration (POST /auth/register).
+ * `birthDate` uses ISO format (YYYY-MM-DD); `recaptchaToken` is the reCAPTCHA v2
+ * token verified server-side by identity-service.
+ */
+export interface RegisterPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phone: string;
+  birthDate: string;
+  recaptchaToken: string;
+}
+
 export const authService = {
   async login(payload: LoginPayload) {
     const response = await api.post('/auth/login', payload);
+    return response.data.data;
+  },
+
+  async register(payload: RegisterPayload) {
+    const response = await api.post('/auth/register', payload);
     return response.data.data;
   },
 
@@ -22,11 +42,7 @@ export const authService = {
     return response.data.data;
   },
 
-  async changePassword(payload: {
-    email: string;
-    currentPassword: string;
-    newPassword: string;
-  }) {
+  async changePassword(payload: { email: string; currentPassword: string; newPassword: string }) {
     const response = await api.post('/auth/change-password', payload);
     return response.data.data;
   },

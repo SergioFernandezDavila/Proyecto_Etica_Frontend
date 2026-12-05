@@ -13,7 +13,7 @@
           {{ totalUsers || users.length }} {{ t('users.total') }}
         </span>
       </div>
-      <div class="flex-shrink-0">
+      <div v-if="authStore.can('users', 'create')" class="flex-shrink-0">
         <fwb-button @click="$emit('create')" gradient="blue">
           <div class="flex items-center">
             <IconLucidePlus class="w-4 h-4 mr-2" />
@@ -47,7 +47,7 @@
           <fwb-table-cell :class="{ 'opacity-60': u.status === 'INACTIVE' }">
             <div class="flex flex-wrap gap-1.5 items-center">
               <span
-                v-for="r in resolveUserRoles(u.primaryRoleIds)"
+                v-for="r in resolveUserRoles(u)"
                 :key="r.id"
                 class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full transition-colors"
                 :class="[
@@ -97,7 +97,7 @@
               </button>
 
               <button
-                v-if="u.status !== 'DELETED'"
+                v-if="u.status !== 'DELETED' && authStore.can('users', 'update')"
                 :disabled="u.id === currentAuthUserId"
                 @click="$emit('assignRoles', u)"
                 class="p-2 transition-colors"
@@ -116,7 +116,7 @@
               </button>
 
               <button
-                v-if="u.status !== 'DELETED'"
+                v-if="u.status !== 'DELETED' && authStore.can('users', 'update')"
                 @click="$emit('adminResetPassword', u)"
                 class="p-2 text-gray-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer"
                 title="Restablecer Contraseña Administrativamente"
@@ -125,7 +125,7 @@
               </button>
 
               <button
-                v-if="u.status !== 'DELETED'"
+                v-if="u.status !== 'DELETED' && authStore.can('users', 'update')"
                 @click="$emit('resend', u)"
                 class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.resendPassword')"
@@ -134,7 +134,11 @@
               </button>
 
               <button
-                v-if="u.status !== 'INACTIVE' && u.status !== 'DELETED'"
+                v-if="
+                  u.status !== 'INACTIVE' &&
+                  u.status !== 'DELETED' &&
+                  authStore.can('users', 'update')
+                "
                 @click="$emit('edit', u)"
                 class="p-2 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.editUser')"
@@ -143,7 +147,7 @@
               </button>
 
               <button
-                v-if="u.status === 'LOCKED'"
+                v-if="u.status === 'LOCKED' && authStore.can('users', 'update')"
                 @click="$emit('unblock', u)"
                 class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors cursor-pointer"
                 title="Desbloquear Usuario"
@@ -152,7 +156,7 @@
               </button>
 
               <button
-                v-if="u.status === 'ACTIVE'"
+                v-if="u.status === 'ACTIVE' && authStore.can('users', 'update')"
                 @click="$emit('block', u)"
                 class="p-2 text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 title="Bloquear Usuario"
@@ -161,7 +165,7 @@
               </button>
 
               <button
-                v-if="u.status === 'INACTIVE'"
+                v-if="u.status === 'INACTIVE' && authStore.can('users', 'delete')"
                 @click="$emit('reactivate', u)"
                 class="p-2 text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.reactivateUser')"
@@ -170,7 +174,11 @@
               </button>
 
               <button
-                v-if="u.status !== 'INACTIVE' && u.status !== 'DELETED'"
+                v-if="
+                  u.status !== 'INACTIVE' &&
+                  u.status !== 'DELETED' &&
+                  authStore.can('users', 'delete')
+                "
                 @click="$emit('delete', u)"
                 class="p-2 text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 :title="t('users.tooltips.deactivateUser')"
@@ -198,6 +206,7 @@ import {
 } from 'flowbite-vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/modules/auth';
+import { normalizeUserRoleIds } from '@/composables/useUsers';
 
 import IconLucidePlus from '~icons/lucide/plus';
 import IconLucideEye from '~icons/lucide/eye';
@@ -225,6 +234,8 @@ interface UserRecord {
   taxId?: string;
   userType?: string;
   primaryRoleIds?: string[];
+  roleIds?: string[];
+  roles?: string[];
   status: string;
 }
 
@@ -243,8 +254,9 @@ const props = defineProps<{
   totalUsers?: number;
 }>();
 
-const resolveUserRoles = (roleIds: string[] | undefined) => {
-  if (!roleIds || roleIds.length === 0) {
+const resolveUserRoles = (user: UserRecord) => {
+  const roleIds = normalizeUserRoleIds(user, props.roles);
+  if (roleIds.length === 0) {
     return [
       {
         id: 'none',

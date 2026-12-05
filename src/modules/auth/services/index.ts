@@ -2,4 +2,4 @@
  * Auth Module Services
  */
 
-export { authService, type PasswordStatusResponse } from './authService';
+export { authService, type PasswordStatusResponse, type RegisterPayload } from './authService';

@@ -1,14 +1,19 @@
 import { ref, computed } from 'vue';
 import { useAuthStore } from '@/modules/auth';
+import { handleApiError } from '@/api/errorHandler';
 import {
   accessControlService,
   type RoleMatrixData,
   type AccessType,
   type ScopeType,
   type RoleMatrixRow,
+  type RoleModuleAccessUpdate,
   type ModuleInfo,
   type RoleMatrixBatchUpdatePayload,
 } from '@/services/accessControlService';
+
+export const VALID_ACTIONS = ['create', 'read', 'update', 'delete'] as const;
+const VALID_ACTION_SET = new Set<string>(VALID_ACTIONS);
 
 export const defaultModules: ModuleInfo[] = [
   { code: 'users', name: 'Agentes y Usuarios', description: 'Gestión de usuarios, empleados, propietarios y clientes', category: 'Administración' },
@@ -37,7 +42,56 @@ export const actionShortLabels: Record<string, string> = {
   delete: 'Borrar',
 };
 
+function normalizeActions(actions?: string[]): string[] {
+  if (!actions?.length) return [];
+  return Array.from(
+    new Set(
+      actions
+        .map((action) => action.trim().toLowerCase())
+        .filter((action) => VALID_ACTION_SET.has(action))
+    )
+  );
+}
+
+function buildNormalizedModuleUpdates(role: RoleMatrixRow): RoleModuleAccessUpdate[] {
+  const defaultAccessType: AccessType = role.roleCode === 'ADMIN' ? 'MAC' : 'RBAC';
+  const byResource = new Map<string, RoleModuleAccessUpdate>();
+
+  for (const [rawResource, access] of Object.entries(role.moduleAccess || {})) {
+    const resource = (access.resource || rawResource).trim().toLowerCase();
+    if (!resource) continue;
+
+    const existing = byResource.get(resource);
+    const normalizedActions = normalizeActions(access.actions);
+    const mergedActions = existing
+      ? Array.from(new Set([...existing.actions, ...normalizedActions]))
+      : normalizedActions;
+
+    byResource.set(resource, {
+      resource,
+      accessType: access.accessType || existing?.accessType || defaultAccessType,
+      actions: mergedActions,
+      scope: (access.scope as ScopeType) || existing?.scope || 'ANY',
+    });
+  }
+
+  return Array.from(byResource.values());
+}
+
+function serializeRoleModulesForDiff(modules: RoleModuleAccessUpdate[]): string {
+  const canonical = [...modules]
+    .sort((a, b) => a.resource.localeCompare(b.resource))
+    .map((mod) => ({
+      resource: mod.resource,
+      accessType: mod.accessType,
+      scope: mod.scope ?? 'ANY',
+      actions: [...mod.actions].sort(),
+    }));
+  return JSON.stringify(canonical);
+}
+
 export function useRoleMatrix() {
+  const authStore = useAuthStore();
   const loading = ref(true);
   const saving = ref(false);
   const searchQuery = ref('');
@@ -61,8 +115,10 @@ export function useRoleMatrix() {
     }, 5000);
   };
 
-  const availableActions = computed(() => {
-    return matrixData.value?.availableActions || ['create', 'read', 'update', 'delete'];
+  const availableActions = computed<string[]>(() => {
+    const raw = matrixData.value?.availableActions ?? [...VALID_ACTIONS];
+    const normalized = normalizeActions(raw);
+    return normalized.length > 0 ? normalized : [...VALID_ACTIONS];
   });
 
   const rolesList = computed(() => {
@@ -301,7 +357,7 @@ export function useRoleMatrix() {
     role.moduleAccess[moduleCode] = {
       resource: moduleCode,
       accessType: defaultType,
-      actions: [...availableActions.value],
+      actions: [...VALID_ACTIONS],
       scope: currentScope,
     };
     isDirty.value = true;
@@ -346,7 +402,7 @@ export function useRoleMatrix() {
       role.moduleAccess[m.code] = {
         resource: m.code,
         accessType: currentType,
-        actions: [...availableActions.value],
+        actions: [...VALID_ACTIONS],
         scope: currentScope,
       };
     });
@@ -355,44 +411,72 @@ export function useRoleMatrix() {
 
   const resetChanges = () => {
     if (originalState.value) {
-      matrixData.value = JSON.parse(originalState.value);
+      matrixData.value = JSON.parse(originalState.value) as RoleMatrixData;
       isDirty.value = false;
       showToast('Cambios revertidos al estado original', 'success');
     }
   };
 
+  const buildChangedRoleUpdates = (): RoleMatrixBatchUpdatePayload['updates'] => {
+    let originalRolesById = new Map<string, RoleMatrixRow>();
+    if (originalState.value) {
+      try {
+        const parsed = JSON.parse(originalState.value) as RoleMatrixData;
+        originalRolesById = new Map((parsed.roles || []).map((r) => [r.roleId, r]));
+      } catch {
+        originalRolesById = new Map();
+      }
+    }
+
+    const updates: RoleMatrixBatchUpdatePayload['updates'] = [];
+    for (const role of rolesList.value) {
+      const normalizedModules = buildNormalizedModuleUpdates(role);
+      const originalRole = originalRolesById.get(role.roleId);
+      if (originalRole) {
+        const originalModules = buildNormalizedModuleUpdates(originalRole);
+        if (
+          serializeRoleModulesForDiff(normalizedModules) ===
+          serializeRoleModulesForDiff(originalModules)
+        ) {
+          continue;
+        }
+      }
+      updates.push({
+        roleId: role.roleId,
+        modules: normalizedModules,
+      });
+    }
+    return updates;
+  };
+
   const saveMatrix = async () => {
     if (!matrixData.value) return;
 
+    const updates = buildChangedRoleUpdates();
+    if (updates.length === 0) {
+      isDirty.value = false;
+      showToast('No hay cambios pendientes en la matriz para guardar.', 'success');
+      return;
+    }
+
     saving.value = true;
     try {
-      const payload: RoleMatrixBatchUpdatePayload = {
-        updates: rolesList.value.map((role: RoleMatrixRow) => {
-          const modulesUpdates = Object.entries(role.moduleAccess || {}).map(([resource, access]) => ({
-            resource,
-            accessType: access.accessType || 'RBAC',
-            actions: access.actions || [],
-            scope: (access.scope as ScopeType) || 'ANY',
-          }));
-
-          return {
-            roleId: role.roleId,
-            modules: modulesUpdates,
-          };
-        }),
-      };
-
+      const payload: RoleMatrixBatchUpdatePayload = { updates };
       const updated = await accessControlService.updateMatrix(payload);
       if (updated) {
         matrixData.value = updated;
       }
       originalState.value = JSON.stringify(matrixData.value);
       isDirty.value = false;
-      await useAuthStore().loadPermissions();
+      await authStore.loadPermissions(true);
       showToast('¡Matriz de roles y permisos guardada exitosamente!', 'success');
     } catch (error) {
       console.error('Error saving matrix:', error);
-      showToast('Error al guardar la matriz de permisos. Por favor intente nuevamente.', 'error');
+      const appError = handleApiError(error);
+      showToast(
+        appError.message || 'Error al guardar la matriz de permisos. Por favor intente nuevamente.',
+        'error'
+      );
     } finally {
       saving.value = false;
     }
